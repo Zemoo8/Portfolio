@@ -1,7 +1,7 @@
 <!doctype html>
 <!-- ECHO, played in the browser. This page is the game's own window: the portfolio shows it in a
-     frame (src/components/ArcadeStage.astro) and it also works on its own. The build in Build/ is
-     published from Ahmed's GamePix package by scripts/media/build-echo-web.mjs.
+     frame (src/components/ArcadeStage.astro) and it also works on its own. It is copied, with the
+     build next to it, to public/play/echo/ by scripts/media/build-echo-web.mjs.
      The frame may ask it to pause or resume ({ echo: 'pause' | 'resume' }), for instance when the
      game scrolls out of view: the game then sees its page as hidden, which is the moment its
      GamePix plugin pauses time and sound. It reports { echo: 'progress', value }, 'ready', 'error',
@@ -83,13 +83,13 @@
         tell({ echo: 'error' });
       };
       var s = document.createElement('script');
-      s.src = 'Build/html5.loader.js';
+      s.src = 'Build/echo.loader.js';
       s.onerror = fail;
       s.onload = function () {
         createUnityInstance(canvas, {
-          dataUrl: 'Build/html5.data.gz',
-          frameworkUrl: 'Build/html5.framework.js.gz',
-          codeUrl: 'Build/html5.wasm.gz',
+          dataUrl: 'Build/echo.data.gz',
+          frameworkUrl: 'Build/echo.framework.js.gz',
+          codeUrl: 'Build/echo.wasm.gz',
           streamingAssetsUrl: 'StreamingAssets',
           companyName: 'Zemoo8',
           productName: 'ECHO',

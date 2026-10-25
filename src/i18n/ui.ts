@@ -77,9 +77,9 @@ export const ui = {
     kicker: { en: 'Play', fr: 'Jouer', ar: 'العب' },
     title: { en: 'Two games, made to be played.', fr: 'Deux jeux, faits pour être joués.', ar: 'لعبتان، صُنعتا لتُلعَبا.' },
     lede: {
-      en: 'Both built alone in Unity 6, from the first idea to the release. Each one lives by a single rule — try it.',
-      fr: 'Toutes deux construites seul sous Unity 6, de la première idée à la sortie. Chacune vit d’une seule règle — essayez-la.',
-      ar: 'بنيتُ كلتيهما بمفردي بـ Unity 6، من الفكرة الأولى إلى الإصدار. لكلٍّ منهما قاعدة واحدة تحكمها — جرّبها.',
+      en: 'Both built alone in Unity 6, from the first idea to the release. Each one lives by a single rule.',
+      fr: 'Toutes deux construites seul sous Unity 6, de la première idée à la sortie. Chacune vit d’une seule règle.',
+      ar: 'بنيتُ كلتيهما بمفردي بـ Unity 6، من الفكرة الأولى إلى الإصدار. لكلٍّ منهما قاعدة واحدة تحكمها.',
     },
     light: {
       en: 'Your pointer — or your finger — is the flame. Hold it down to trim the wick.',

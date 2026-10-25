@@ -40,9 +40,10 @@ export type Project = {
   size: 'lead' | 'major' | 'minor';
   /** A game with a stage of its own in the Play chapter (it is not on the orbit).
    *  stage 'light': the visitor's pointer carries the game's light over `media` (a film key);
-   *  stage 'play': the game itself runs in the page from `web` (under public/), `media` is the
-   *  still shown until it is started. */
-  game?: { stage: 'light' | 'play'; media: string; rule: L; controls: L; web?: string };
+   *  stage 'play': the game itself runs in the page from `web` (under public/; see
+   *  scripts/media/build-echo-web.mjs), `media` is the still shown until it is started;
+   *  stage 'film': `media` (a film key) plays in the frame. */
+  game?: { stage: 'light' | 'play' | 'film'; media: string; rule: L; controls: L; web?: string };
 };
 
 const a = (en: string, fr: string, ar: string): L => ({ en, fr, ar });
@@ -448,9 +449,9 @@ export const projects: Project[] = [
     tone: '#3fd0e0',
     category: a('Game · 2D platformer for the browser', 'Jeu · plateforme 2D pour le navigateur', 'لعبة · منصّات ثنائية الأبعاد للمتصفح'),
     tagline: a(
-      'A sci-fi platformer where every dash is a decision — and you can play it right here.',
-      'Un jeu de plateforme de science-fiction où chaque dash est une décision — et vous pouvez y jouer ici même.',
-      'لعبة منصّات من الخيال العلمي، كل اندفاعة فيها قرار — ويمكنك أن تلعبها هنا.',
+      'A sci-fi platformer for the browser, where every dash is a decision.',
+      'Un jeu de plateforme de science-fiction pour le navigateur, où chaque dash est une décision.',
+      'لعبة منصّات من الخيال العلمي للمتصفح، كل اندفاعة فيها قرار.',
     ),
     summary: a(
       'A pixel-art platformer built in Unity 6 for the browser (WebGL, packaged for GamePix). One idea runs through all of it: the dash — the heroine’s best move — crosses gaps, breaks barriers and destroys machines, but costs one of only three energy charges, and every level ends at a door only a dash can break. Three levels, a three-phase boss, and a rescue at the end.',
@@ -503,10 +504,11 @@ export const projects: Project[] = [
       { src: 'echo/colours', kind: 'desktop', alt: a('The colour language: cyan is energy, red is danger, green is the way out', 'Le code couleur : cyan pour l’énergie, rouge pour le danger, vert pour la sortie', 'لغة الألوان: السماوي للطاقة، والأحمر للخطر، والأخضر للمخرج') },
       { src: 'echo/hero-sheet', kind: 'desktop', alt: a('The heroine’s animations: idle, run, jump, dash, victory', 'Les animations de l’héroïne : repos, course, saut, dash, victoire', 'حركات البطلة: الوقوف والجري والقفز والاندفاع والفوز') },
     ],
+    // (its GamePix build is site-locked to GamePix: with a build without the plugin, published by
+    //  scripts/media/build-echo-web.mjs, this becomes stage 'play', media 'echo/cover', web 'play/echo/')
     game: {
-      stage: 'play',
-      media: 'echo/cover',
-      web: 'play/echo/',
+      stage: 'film',
+      media: 'echo/film',
       rule: a('Every dash is a decision.', 'Chaque dash est une décision.', 'كل اندفاعة قرار.'),
       controls: a('A / D or arrows to move · Space to jump (hold for higher) · Shift to dash · Esc to pause', 'A / D ou flèches pour bouger · Espace pour sauter (maintenir pour plus haut) · Maj pour dasher · Échap pour la pause', 'A / D أو الأسهم للحركة · المسافة للقفز (اضغط مطولًا لقفزة أعلى) · Shift للاندفاع · Esc للإيقاف المؤقت'),
     },

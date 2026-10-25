@@ -133,7 +133,7 @@ Sources: Ahmed's delivered folders `Portfolio/livrable` (WICKFALL) and `Portfoli
 | 52 automated tests; bots play each level and beat the Guardian | 11 `[Test]` + 41 `[UnityTest]`; description notes 51/52 pass on 25/10/2026 (the whole-game run stalls at the Guardian; the boss-only bot wins) — the site does not claim the whole-game run passes | VERIFIED, wording limited accordingly |
 | CC0 assets (Luis Zuno, Kenney, SRG774) + art drawn by `Tools/make_echo_art.py` | `ASSET_LICENSES.md`, description | VERIFIED |
 | Coursework reviewed in eight stages | both `PRESENTATION_PHASES.md` (phases 1–8); course name not stated in the repos, so not named | VERIFIED (course left unnamed) |
-| ECHO playable on the site | the .gpx's Unity build, unpacked by `scripts/media/build-echo-web.mjs`; runs with no GamePix SDK (every SDK call in the framework is guarded); tested in Chrome: boots to its menu, level 1 plays, pauses on request | VERIFIED BY RUNNING IT |
+| ECHO playable on the site | the .gpx's Unity build runs on localhost but hangs on any other domain: the GamePix plugin compiles in an allow-list (.gamepix.com, .gamedistribution.com, .facebook.com, localhost…) and loops in `gpxReady` elsewhere (stack sampled on the Vercel preview) | **NOT CLAIMED**: the site shows ECHO's film until a build without the plugin exists; the "play it right here" copy was removed |
 
 ## Translations
 

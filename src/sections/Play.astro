@@ -1,9 +1,12 @@
 ---
 // The games' chapter: a hanging scroll of night, like the hero, with each game on it as an act —
 // its stage in a lacquer frame, and beside it what it is and the one rule it lives by. Each stage
-// lets the visitor touch that rule: WICKFALL's light is carried by the pointer, ECHO is played.
+// can let the visitor touch that rule: WICKFALL's light is carried by the pointer; a game with a
+// browser build is played in place; otherwise its film plays in the frame.
 import CandleStage from '../components/CandleStage.astro';
 import ArcadeStage from '../components/ArcadeStage.astro';
+import Film from '../components/Film.astro';
+import { film } from '../lib/media';
 import { path, tr, type Locale } from '../i18n/config';
 import { ui } from '../i18n/ui';
 import { projects } from '../content/projects';
@@ -31,12 +34,13 @@ const games = projects.filter((p) => p.game);
     const g = p.game!;
     const download = p.links.find((l) => l.label === 'download');
     const source = p.links.find((l) => l.label === 'source');
+    const reel = g.stage === 'film' ? film(g.media) : null;
     return (
       <article class:list={['act', k % 2 === 1 && 'act--flip']} aria-labelledby={`act-${p.slug}`}>
         <div class="act__stage">
-          {g.stage === 'light'
-            ? <CandleStage media={g.media} label={`${p.title} — ${tr(ui.play.lightLabel, lang)}`} lang={lang} />
-            : <ArcadeStage media={g.media} src={g.web!} lang={lang} controls={tr(g.controls, lang)} />}
+          {g.stage === 'light' && <CandleStage media={g.media} label={`${p.title} — ${tr(ui.play.lightLabel, lang)}`} lang={lang} />}
+          {g.stage === 'play' && <ArcadeStage media={g.media} src={g.web!} lang={lang} controls={tr(g.controls, lang)} />}
+          {reel && <div class="act__reel"><Film film={reel} label={`${p.title} — ${tr(p.film?.credit ?? ui.work.film, lang)}`} lang={lang} ratio={reel.ratio ?? '16 / 9'} /></div>}
           {g.stage === 'light' && <p class="act__hint"><span class="act__wick" aria-hidden="true"></span>{tr(ui.play.light, lang)}</p>}
         </div>
         <div class="act__text">
@@ -116,10 +120,11 @@ const games = projects.filter((p) => p.game);
   .act--flip .act__stage { order: 2; }
   .act__stage { display: grid; gap: 0.9rem; padding: 0.4rem; }
   /* each stage in the folding screen's frame: black lacquer and a line of brocade */
-  .act :global(.candle), .act :global(.arcade__screen) {
+  .act :global(.candle), .act :global(.arcade__screen), .act__reel {
     box-shadow: 0 0 0 0.34rem #17130e, 0 0 0 calc(0.34rem + 1.5px) rgb(150 116 48 / 0.9), 0 34px 56px -26px rgb(0 0 0 / 0.85);
   }
   .act :global(.arcade) { gap: 1.1rem; }
+  .act__reel { border-radius: 3px; overflow: hidden; background: #0d0f14; }
   .act__hint { display: flex; align-items: center; gap: 0.7rem; font-family: var(--font-display); font-style: italic; font-size: 1.05rem; color: #cfc8b8; margin-block-start: 0.4rem; }
   :lang(ar) .act__hint { font-style: normal; font-size: 0.92rem; }
   .act__wick { flex: none; inline-size: 8px; block-size: 12px; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: radial-gradient(60% 55% at 50% 66%, #fffbe9, #ffd98a 45%, #ffa040 75%); box-shadow: 0 0 10px 2px rgb(255 190 110 / 0.55); }

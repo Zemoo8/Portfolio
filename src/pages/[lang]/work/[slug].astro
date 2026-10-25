@@ -126,7 +126,8 @@ const jsonLd = [
       </div>
     </section>
 
-    {p.game && (
+    {/* (a game whose stage is its film already shows it above) */}
+    {p.game && p.game.stage !== 'film' && (
       <section class="case__game wrap" aria-labelledby="case-game">
         <header class="case__game-head" data-reveal>
           <p class="kicker">{tr(ui.play.kicker, lang)}</p>

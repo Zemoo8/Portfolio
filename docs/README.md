@@ -103,7 +103,7 @@ Behaviour once present: muted autoplay (not with reduced motion), loop, `playsin
 
 Films come from `scripts/media/encode-films.mjs` (sources listed at the top of the file — Ahmed's delivered films are read in place, never modified). Current sources: AI Eyes = the supplied "AI Eyes AD"; Cheezy = the LIVRAISON films plus screen recordings of cheezy.store and the app demo.
 
-**Games** (`game` field in `src/content/projects.ts`) are not on the orbit: they have the Play chapter (`src/sections/Play.astro`) and a stage on their case study. WICKFALL's stage (`CandleStage.astro`) is the film `wickfall/lit` under a light the pointer carries; ECHO's (`ArcadeStage.astro`) runs the game itself from `public/play/echo/`. That build is unpacked from Ahmed's GamePix package by `node scripts/media/build-echo-web.mjs` (re-run it after a new `.gpx`): its three large files are gzipped and served with `Content-Encoding: gzip` by `vercel.json`, so `astro preview` cannot run the game — check it on a Vercel preview, or serve `dist/` with any server that sends that header. The page `public/play/echo/index.html` is hand-written (loading line, pause/resume on request, Tab handed back to the page).
+**Games** (`game` field in `src/content/projects.ts`) are not on the orbit: they have the Play chapter (`src/sections/Play.astro`) and a stage on their case study. WICKFALL's stage (`CandleStage.astro`) is the film `wickfall/lit` under a light the pointer carries. ECHO's stage is its film for now: its only browser build is the GamePix package, and the GamePix plugin site-locks it (it runs on GamePix domains and localhost, and hangs anywhere else — found on a Vercel preview on 2026-10-25). The playable stage is built and tested (`ArcadeStage.astro`, `src/scripts/arcade.ts`, host page `scripts/media/echo-web/index.html`: loading line, pause when scrolled away, Tab handed back to the page): give `node scripts/media/build-echo-web.mjs <folder>` a WebGL build made **without** the GamePix plugin (compression off), then set ECHO's `game` to `{ stage: 'play', media: 'echo/cover', web: 'play/echo/' }`. The script refuses a site-locked build. Its three large files are gzipped and served with `Content-Encoding: gzip` by `vercel.json`, so `astro preview` cannot run the game — check it on a Vercel preview.
 
 Known pending media (drop in when available — no code change):
 - `public/media/projects/aieyes/showcase-mobile.mp4` (+ `-poster.webp`): a screen recording of the AI Eyes Android app itself (720×1560 or similar). It appears in the case study automatically.
@@ -140,7 +140,7 @@ node scripts/art/screen.mjs            # the pine on gold leaf painted across th
 node scripts/art/favicon.mjs           # brushed-ensō favicons
 node scripts/media/encode-films.mjs    # every showcase film as H.264 MP4 (+ 960 px orbit cut, phone version, posters)
 node scripts/media/encode-films.mjs --phone   # only the 960 px phone versions, from the finished films
-node scripts/media/build-echo-web.mjs  # ECHO's browser build from livrable1/5_GamePix/*.gpx (public/play/echo/Build)
+node scripts/media/build-echo-web.mjs <WebGL build folder>   # ECHO's browser build → public/play/echo (refuses a GamePix-locked one)
 node scripts/media/build-media.mjs wickfall echo   # stills of only these projects (no slugs = all)
 node scripts/og/render.mjs wickfall echo           # social cards of only these projects
 node scripts/qa/films.mjs              # every film must actually play in Chrome
