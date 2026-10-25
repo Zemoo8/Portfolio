@@ -472,6 +472,85 @@
   "source": "Recorded from www.cheezy.store at 390×844 (iPhone 13 profile)"
  },
  {
+  "file": "media/projects/echo/boss.webp",
+  "kb": 52,
+  "width": 1280,
+  "height": 720,
+  "source": "From livrable1/Captures (in-game captures, cover art and design boards delivered with the game)"
+ },
+ {
+  "file": "media/projects/echo/colours.webp",
+  "kb": 39,
+  "width": 1280,
+  "height": 720,
+  "source": "From livrable1/Captures (in-game captures, cover art and design boards delivered with the game)"
+ },
+ {
+  "file": "media/projects/echo/cover.webp",
+  "kb": 54,
+  "width": 1360,
+  "height": 850,
+  "source": "From livrable1/Captures (in-game captures, cover art and design boards delivered with the game)"
+ },
+ {
+  "file": "media/projects/echo/film-phone.mp4",
+  "kb": 7407,
+  "width": 960,
+  "height": 540,
+  "duration": 88.7,
+  "source": "ECHO_Presentation.mp4 from livrable1/1_Video (captured in the game), cut to its gameplay (20.7–109.4 s: the slides around it are in French)"
+ },
+ {
+  "file": "media/projects/echo/film-poster.webp",
+  "kb": 62,
+  "width": 1280,
+  "height": 720,
+  "source": "ECHO_Presentation.mp4 from livrable1/1_Video (captured in the game), cut to its gameplay (20.7–109.4 s: the slides around it are in French)"
+ },
+ {
+  "file": "media/projects/echo/film.mp4",
+  "kb": 15070,
+  "width": 1280,
+  "height": 720,
+  "duration": 88.7,
+  "source": "ECHO_Presentation.mp4 from livrable1/1_Video (captured in the game), cut to its gameplay (20.7–109.4 s: the slides around it are in French)"
+ },
+ {
+  "file": "media/projects/echo/hero-sheet.webp",
+  "kb": 48,
+  "width": 1280,
+  "height": 720,
+  "source": "From livrable1/Captures (in-game captures, cover art and design boards delivered with the game)"
+ },
+ {
+  "file": "media/projects/echo/level1.webp",
+  "kb": 43,
+  "width": 1280,
+  "height": 720,
+  "source": "From livrable1/Captures (in-game captures, cover art and design boards delivered with the game)"
+ },
+ {
+  "file": "media/projects/echo/level2.webp",
+  "kb": 28,
+  "width": 1280,
+  "height": 720,
+  "source": "From livrable1/Captures (in-game captures, cover art and design boards delivered with the game)"
+ },
+ {
+  "file": "media/projects/echo/level3.webp",
+  "kb": 49,
+  "width": 1280,
+  "height": 720,
+  "source": "From livrable1/Captures (in-game captures, cover art and design boards delivered with the game)"
+ },
+ {
+  "file": "media/projects/echo/menu.webp",
+  "kb": 34,
+  "width": 1200,
+  "height": 675,
+  "source": "From livrable1/Captures (in-game captures, cover art and design boards delivered with the game)"
+ },
+ {
   "file": "media/projects/radar/fig-accuracy.webp",
   "kb": 65,
   "width": 1920,
@@ -642,6 +721,79 @@
   "source": "WebGL build of a temporary copy of SubwayRunner; two real gameplay takes joined with a 0.6 s crossfade"
  },
  {
+  "file": "media/projects/wickfall/cover.webp",
+  "kb": 32,
+  "width": 1920,
+  "height": 1080,
+  "source": "From livrable/5_GamePix (the game's own cover art and in-game screenshots)"
+ },
+ {
+  "file": "media/projects/wickfall/film-phone.mp4",
+  "kb": 10833,
+  "width": 960,
+  "height": 540,
+  "duration": 153.8,
+  "source": "WICKFALL_Presentation.mp4 from livrable/1_Video (Ahmed's delivered film: recorded in the game while its test bot plays), re-encoded"
+ },
+ {
+  "file": "media/projects/wickfall/film-poster.webp",
+  "kb": 13,
+  "width": 1280,
+  "height": 720,
+  "source": "WICKFALL_Presentation.mp4 from livrable/1_Video (Ahmed's delivered film: recorded in the game while its test bot plays), re-encoded"
+ },
+ {
+  "file": "media/projects/wickfall/film.mp4",
+  "kb": 22340,
+  "width": 1280,
+  "height": 720,
+  "duration": 153.8,
+  "source": "WICKFALL_Presentation.mp4 from livrable/1_Video (Ahmed's delivered film: recorded in the game while its test bot plays), re-encoded"
+ },
+ {
+  "file": "media/projects/wickfall/lit.mp4",
+  "kb": 3963,
+  "width": 960,
+  "height": 480,
+  "duration": 39,
+  "source": "Four cuts (regions 1, 3, 4, 6) of the narrated region videos in livrable/1_Video/Gameplay_by_region, cropped below their burned-in captions; the candle stage of the Play chapter"
+ },
+ {
+  "file": "media/projects/wickfall/r1-shrine.webp",
+  "kb": 17,
+  "width": 960,
+  "height": 540,
+  "source": "From livrable/5_GamePix (the game's own cover art and in-game screenshots)"
+ },
+ {
+  "file": "media/projects/wickfall/r2-vine.webp",
+  "kb": 12,
+  "width": 960,
+  "height": 540,
+  "source": "From livrable/5_GamePix (the game's own cover art and in-game screenshots)"
+ },
+ {
+  "file": "media/projects/wickfall/r3-presses.webp",
+  "kb": 6,
+  "width": 960,
+  "height": 540,
+  "source": "From livrable/5_GamePix (the game's own cover art and in-game screenshots)"
+ },
+ {
+  "file": "media/projects/wickfall/r4-rose.webp",
+  "kb": 16,
+  "width": 960,
+  "height": 540,
+  "source": "From livrable/5_GamePix (the game's own cover art and in-game screenshots)"
+ },
+ {
+  "file": "media/projects/wickfall/r5-unlit.webp",
+  "kb": 4,
+  "width": 960,
+  "height": 540,
+  "source": "From livrable/5_GamePix (the game's own cover art and in-game screenshots)"
+ },
+ {
   "file": "og/ai-eyes-ar.jpg",
   "kb": 42,
   "width": 1200,
@@ -726,6 +878,27 @@
   "source": "Rendered from the built site (scripts/og/render.mjs)"
  },
  {
+  "file": "og/echo-ar.jpg",
+  "kb": 63,
+  "width": 1200,
+  "height": 630,
+  "source": "Rendered from the built site (scripts/og/render.mjs)"
+ },
+ {
+  "file": "og/echo-en.jpg",
+  "kb": 67,
+  "width": 1200,
+  "height": 630,
+  "source": "Rendered from the built site (scripts/og/render.mjs)"
+ },
+ {
+  "file": "og/echo-fr.jpg",
+  "kb": 71,
+  "width": 1200,
+  "height": 630,
+  "source": "Rendered from the built site (scripts/og/render.mjs)"
+ },
+ {
   "file": "og/radar-interceptor-ar.jpg",
   "kb": 53,
   "width": 1200,
@@ -784,6 +957,27 @@
  {
   "file": "og/subway-runner-fr.jpg",
   "kb": 59,
+  "width": 1200,
+  "height": 630,
+  "source": "Rendered from the built site (scripts/og/render.mjs)"
+ },
+ {
+  "file": "og/wickfall-ar.jpg",
+  "kb": 47,
+  "width": 1200,
+  "height": 630,
+  "source": "Rendered from the built site (scripts/og/render.mjs)"
+ },
+ {
+  "file": "og/wickfall-en.jpg",
+  "kb": 50,
+  "width": 1200,
+  "height": 630,
+  "source": "Rendered from the built site (scripts/og/render.mjs)"
+ },
+ {
+  "file": "og/wickfall-fr.jpg",
+  "kb": 53,
   "width": 1200,
   "height": 630,
   "source": "Rendered from the built site (scripts/og/render.mjs)"

@@ -9,7 +9,8 @@ import { film, still } from '../lib/media';
 interface Props { lang: Locale }
 const { lang } = Astro.props;
 
-const cards = projects.map((p) => {
+// (the games have a chapter of their own: Play.astro)
+const cards = projects.filter((p) => !p.game).map((p) => {
   const f = film(p.film?.desktop);
   const s = still(p.cover.src);
   // cards are small: use the half-size poster / still

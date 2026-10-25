@@ -1,6 +1,6 @@
 {
   "extends": "astro/tsconfigs/strict",
   "include": [".astro/types.d.ts", "**/*"],
-  "exclude": ["dist", "assets-generated", "assets-source"],
+  "exclude": ["dist", "assets-generated", "assets-source", "public/play"],
   "compilerOptions": { "resolveJsonModule": true }
 }

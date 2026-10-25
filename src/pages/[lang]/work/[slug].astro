@@ -3,6 +3,8 @@ import Base from '../../../layouts/Base.astro';
 import Film from '../../../components/Film.astro';
 import Shot from '../../../components/Shot.astro';
 import Brush from '../../../components/Brush.astro';
+import CandleStage from '../../../components/CandleStage.astro';
+import ArcadeStage from '../../../components/ArcadeStage.astro';
 import { film, exists } from '../../../lib/media';
 import { locales, path, tr, type Locale } from '../../../i18n/config';
 import { ui } from '../../../i18n/ui';
@@ -54,7 +56,7 @@ const jsonLd = [
 <Base lang={lang} title={`${p.title} — ${tr(profile.name, lang)}`} description={tr(p.tagline, lang)} route={`work/${p.slug}`} ogImage={ogImage} jsonLd={jsonLd}>
   <article class="case" style={`--tone:${p.tone}`} data-tone="light" data-chapter-name={p.title}>
     <header class="case__head wrap">
-      <a class="case__back link-u" href={`${path(lang)}#work`}><span class="arrow" aria-hidden="true">←</span> {tr(ui.work.back, lang)}</a>
+      <a class="case__back link-u" href={`${path(lang)}#${p.game ? 'play' : 'work'}`}><span class="arrow" aria-hidden="true">←</span> {tr(ui.work.back, lang)}</a>
       <p class="kicker" data-reveal>{p.index} · {tr(p.category, lang)}</p>
       <h1 class="case__title display">
         <span class="line-mask" data-onload><span>{p.title}</span></span>
@@ -114,7 +116,7 @@ const jsonLd = [
                 <h2 class="label case__h">{tr(ui.work.links, lang)}</h2>
                 <ul class="case__links">
                   {p.links.map((l) => (
-                    <li><a class="link-u" href={l.href} target="_blank" rel="noopener"><span class="label">{tr(l.label === 'live' ? ui.work.live : ui.work.source, lang)}</span> <span dir="ltr">{l.text ?? l.href}</span> <span class="arrow" aria-hidden="true">↗</span></a></li>
+                    <li><a class="link-u" href={l.href} target="_blank" rel="noopener"><span class="label">{tr(l.label === 'live' ? ui.work.live : l.label === 'download' ? ui.work.download : ui.work.source, lang)}</span> <span dir="ltr">{l.text ?? l.href}</span> <span class="arrow" aria-hidden="true">↗</span></a></li>
                   ))}
                 </ul>
               </div>
@@ -123,6 +125,21 @@ const jsonLd = [
         </div>
       </div>
     </section>
+
+    {p.game && (
+      <section class="case__game wrap" aria-labelledby="case-game">
+        <header class="case__game-head" data-reveal>
+          <p class="kicker">{tr(ui.play.kicker, lang)}</p>
+          <h2 id="case-game" class="display">{tr(p.game.rule, lang)}</h2>
+          {p.game.stage === 'light' && <p class="case__game-hint">{tr(ui.play.light, lang)}</p>}
+        </header>
+        <div class="case__game-stage" data-reveal>
+          {p.game.stage === 'light'
+            ? <CandleStage media={p.game.media} label={`${p.title} — ${tr(ui.play.lightLabel, lang)}`} lang={lang} />
+            : <ArcadeStage media={p.game.media} src={p.game.web!} lang={lang} controls={tr(p.game.controls, lang)} />}
+        </div>
+      </section>
+    )}
 
     {reel && p.reel && (
       <section class="case__reel wrap" data-reveal>
@@ -269,6 +286,43 @@ const jsonLd = [
   .case__links { display: grid; gap: 0.7rem; font-weight: 500; }
   .case__links .label { margin-inline-end: 0.5rem; }
 
+  /* a game's stage, on a panel of the same night as the head of the page */
+  .case__game {
+    --gold: #f0d7a1;
+    --ink: #f3eee2;
+    --ink-2: #d6d3c8;
+    --rust: var(--gold);
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    align-items: center;
+    gap: calc(var(--gutter) * 1.4);
+    margin-block-start: var(--section);
+    padding-block: clamp(2.6rem, 5vw, 4.4rem);
+    padding-inline: calc(var(--gutter) + clamp(0.6rem, 2.4vw, 3rem)) calc(var(--end) + clamp(0.6rem, 2.4vw, 3rem));
+    color: var(--ink);
+  }
+  .case__game::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset-block: 0;
+    inset-inline: calc(var(--gutter) * 0.4) calc(var(--end) - var(--over));
+    background: radial-gradient(80% 120% at 74% 30%, #26221b, #121110 72%);
+    box-shadow: inset 0 0 0 1px rgb(240 215 161 / 0.13), inset 0 0 0 8px #121110, inset 0 0 0 9px rgb(240 215 161 / 0.2), 0 30px 54px -38px rgb(20 18 14 / 0.8);
+  }
+  .case__game-head { display: grid; gap: 1rem; justify-items: start; }
+  .case__game-head .kicker { color: var(--gold); }
+  .case__game-head h2 { font-size: var(--step-3); font-style: italic; color: #fff1cc; line-height: 1.1; }
+  :lang(ar) .case__game-head h2 { font-style: normal; line-height: 1.5; }
+  .case__game-hint { color: var(--ink-2); line-height: 1.6; }
+  .case__game-stage { padding: 0.4rem; }
+  .case__game :global(.candle), .case__game :global(.arcade__screen) {
+    box-shadow: 0 0 0 0.34rem #17130e, 0 0 0 calc(0.34rem + 1.5px) rgb(150 116 48 / 0.9), 0 30px 50px -26px rgb(0 0 0 / 0.85);
+  }
+  .case__game :global(.arcade) { gap: 1.1rem; }
+
   .case__reel { padding-block: var(--section) 0; }
   .case__reel .mat { max-inline-size: 72rem; }
 
@@ -341,6 +395,7 @@ const jsonLd = [
   @media (max-width: 900px) {
     .case__meta { grid-template-columns: 1fr; gap: 0.8rem; }
     .case__cols { grid-template-columns: 1fr; }
+    .case__game { grid-template-columns: 1fr; }
     .case__feature-media { flex-wrap: wrap; justify-content: center; }
     .case__feature-media .phone { flex-basis: calc(50% - var(--gutter)); max-inline-size: 16rem; }
     .case__feature-media .phone:nth-child(2) { margin-block-start: 2.5rem; }

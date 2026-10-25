@@ -1,6 +1,7 @@
 // Renders social cards (1200×630) and the neutral intro-film posters from the running site,
 // so the typography, painting and brushwork are exactly the site's own.
 // Requires the preview server: npm run build && npm run preview, then: node scripts/og/render.mjs
+// With project slugs (node scripts/og/render.mjs echo wickfall) only those projects' cards are made.
 import { chromium } from 'playwright';
 import sharp from 'sharp';
 import fs from 'node:fs';
@@ -8,13 +9,15 @@ import fs from 'node:fs';
 const base = process.env.QA_BASE || 'http://localhost:4321';
 const langs = ['en', 'fr', 'ar'];
 // Node ≥ 22.18 strips TypeScript types natively, so the content module is imported as-is.
-const { projects: projectList } = await import('../../src/content/projects.ts');
+const { projects: allProjects } = await import('../../src/content/projects.ts');
+const only = process.argv.slice(2);
+const projectList = only.length ? allProjects.filter((p) => only.includes(p.slug)) : allProjects;
 
 fs.mkdirSync('public/og', { recursive: true });
 fs.mkdirSync('public/media/intros', { recursive: true });
 
 // ---- intro posters: the moon-gate view, square (films are shown in a circle) ----------
-for (const l of langs) {
+for (const l of only.length ? [] : langs) {
   await sharp('public/art/gate.webp').resize(1080, 1080).webp({ quality: 80 }).toFile(`public/media/intros/intro-${l}-poster.webp`);
 }
 
@@ -82,7 +85,7 @@ const home = {
   fr: ['Développeur full-stack & IA', 'Ahmed<br><em>Baghouli</em>', 'Des systèmes d’IA pensés pour de vraies personnes.'],
   ar: ['مطوّر برمجيات شاملة وذكاء اصطناعي', 'أحمد<br>بغولي', 'أنظمة ذكاء اصطناعي تعمل لأشخاص حقيقيين.'],
 };
-for (const l of langs) {
+for (const l of only.length ? [] : langs) {
   const [kicker, title, sub] = home[l];
   await shoot(l, { kicker, title, sub, portrait: true, image: `<div class="disc"><img class="land" src="/art/gate.webp"><img class="pp" src="/media/profile/portrait-ink.webp"></div><div class="enso"></div>` }, `public/og/default-${l}.jpg`);
 }

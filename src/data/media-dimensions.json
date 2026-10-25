@@ -90,5 +90,61 @@
  "cheezy/ad-menu": [
   900,
   1273
+ ],
+ "wickfall/cover": [
+  1920,
+  1080
+ ],
+ "wickfall/r1-shrine": [
+  960,
+  540
+ ],
+ "wickfall/r2-vine": [
+  960,
+  540
+ ],
+ "wickfall/r3-presses": [
+  960,
+  540
+ ],
+ "wickfall/r4-rose": [
+  960,
+  540
+ ],
+ "wickfall/r5-unlit": [
+  960,
+  540
+ ],
+ "echo/cover": [
+  1360,
+  850
+ ],
+ "echo/menu": [
+  1200,
+  675
+ ],
+ "echo/level1": [
+  1280,
+  720
+ ],
+ "echo/level2": [
+  1280,
+  720
+ ],
+ "echo/level3": [
+  1280,
+  720
+ ],
+ "echo/boss": [
+  1280,
+  720
+ ],
+ "echo/colours": [
+  1280,
+  720
+ ],
+ "echo/hero-sheet": [
+  1280,
+  720
  ]
 }

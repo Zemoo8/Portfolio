@@ -11,19 +11,21 @@
 import { locales, localeMeta, path, asset, tr, type Locale } from '../i18n/config';
 import { ui } from '../i18n/ui';
 import { profile } from '../content/profile';
+import { projects } from '../content/projects';
 
 interface Props { lang: Locale; route: string }
 const { lang, route } = Astro.props;
 const home = path(lang);
 const chapters = [
   { id: 'work', label: ui.nav.work, preview: 'media/projects/aieyes/ad-film-poster-sm.webp' },
+  { id: 'play', label: ui.nav.play, preview: 'media/projects/echo/menu-sm.webp' },
   { id: 'about', label: ui.nav.about, preview: 'media/profile/portrait-color.webp' },
   { id: 'path', label: ui.nav.path, preview: 'media/projects/cheezy/hero-sm.webp' },
   { id: 'credentials', label: ui.nav.credentials, preview: 'media/certificates/nvidia-deep-learning-sm.webp' },
   { id: 'contact', label: ui.nav.contact, preview: 'media/profile/portrait-ink.webp' },
 ];
-// a case study is read inside the Work chapter
-const within = route.startsWith('work/') ? 'work' : undefined;
+// a case study is read inside the Work chapter (a game's, inside Play)
+const within = route.startsWith('work/') ? (projects.find((p) => `work/${p.slug}` === route.replace(/\/$/, ''))?.game ? 'play' : 'work') : undefined;
 ---
 
 <header class="masthead" data-nav data-within={within}>

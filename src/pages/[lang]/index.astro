@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import Hero from '../../sections/Hero.astro';
 import Work from '../../sections/Work.astro';
+import Play from '../../sections/Play.astro';
 import About from '../../sections/About.astro';
 import Path from '../../sections/Path.astro';
 import Credentials from '../../sections/Credentials.astro';
@@ -24,6 +25,7 @@ const jsonLd = [{ '@type': 'ProfilePage', '@id': `${url}#profile`, url, name: ti
 <Base lang={lang} title={title} description={tr(profile.statement, lang)} jsonLd={jsonLd}>
   <Hero lang={lang} />
   <Work lang={lang} />
+  <Play lang={lang} />
   <About lang={lang} />
   <Path lang={lang} />
   <Credentials lang={lang} />

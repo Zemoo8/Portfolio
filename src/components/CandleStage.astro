@@ -1,0 +1,77 @@
+---
+// WICKFALL's stage: the game played by its test bot, in the dark, and only what the visitor's
+// light falls on can be seen — the game's own rule ("your light is all you see") in the visitor's
+// hand. The pointer (or a finger) carries the flame; holding it down trims the wick and the light
+// shrinks, as Shift does in the game. Left alone, the light rests on the Wickbearer and breathes.
+// Two overlays do the work (darkness with a hole, a warm glow); the film underneath is an
+// ordinary Film, so it loads, plays and pauses like every other film on the site.
+// With reduced motion the light stays still and wide, and the film waits for its play button.
+import Film from './Film.astro';
+import { film } from '../lib/media';
+import type { Locale } from '../i18n/config';
+
+interface Props { media: string; label: string; lang: Locale }
+const { media, label, lang } = Astro.props;
+const f = film(media);
+---
+
+{f && (
+  <div class="candle" data-candle>
+    <Film film={f} label={label} lang={lang} ratio={f.ratio ?? '2 / 1'} />
+    <span class="candle__dark" aria-hidden="true"></span>
+    <span class="candle__glow" aria-hidden="true"></span>
+    <span class="candle__flame" aria-hidden="true"></span>
+  </div>
+)}
+
+<style>
+  .candle {
+    /* (x, y: centre of the light; r: its reach; g: how warm it burns — all set by scripts/candle.ts) */
+    --x: 50%;
+    --y: 29%;
+    --r: 160px;
+    --g: 0.3;
+    position: relative;
+    overflow: hidden;
+    border-radius: 3px;
+    background: #070605;
+    cursor: none;
+    touch-action: pan-y;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .candle :global(.film) { border-radius: 0; }
+  .candle__dark, .candle__glow, .candle__flame { position: absolute; pointer-events: none; z-index: 2; }
+  .candle__dark {
+    inset: 0;
+    /* no edge to the light: the dark thickens all the way out, as it does around a real flame */
+    background: radial-gradient(circle var(--r) at var(--x) var(--y), rgb(7 6 5 / 0) 0%, rgb(7 6 5 / 0.06) 22%, rgb(7 6 5 / 0.34) 48%, rgb(7 6 5 / 0.66) 72%, rgb(7 6 5 / 0.86) 90%, rgb(7 6 5 / 0.93) 100%);
+  }
+  .candle__glow {
+    inset: 0;
+    background: radial-gradient(circle calc(var(--r) * 0.8) at var(--x) var(--y), rgb(255 196 120 / var(--g)), rgb(255 176 92 / calc(var(--g) * 0.35)) 35%, rgb(255 160 70 / 0) 80%);
+    mix-blend-mode: screen;
+  }
+  /* the flame itself, where the pointer is */
+  .candle__flame {
+    /* (physical, like the pointer coordinates that place it) */
+    left: 0;
+    top: 0;
+    inline-size: 10px;
+    block-size: 15px;
+    translate: calc(var(--px, -40px) - 5px) calc(var(--py, -40px) - 12px);
+    border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+    background: radial-gradient(60% 55% at 50% 66%, #fffbe9, #ffd98a 45%, rgb(255 160 60 / 0.9) 70%, rgb(255 120 40 / 0) 100%);
+    filter: drop-shadow(0 0 6px rgb(255 190 110 / 0.9));
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .candle.is-carried .candle__flame { opacity: 1; }
+  /* the film's own play button stays above the dark */
+  .candle :global(.film-toggle) { z-index: 3; }
+  @media (hover: none) { .candle { cursor: auto; } }
+</style>
+
+<script>
+  import { initCandles } from '../scripts/candle';
+  initCandles();
+</script>

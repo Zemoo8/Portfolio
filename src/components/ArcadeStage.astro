@@ -1,0 +1,110 @@
+---
+// ECHO's stage: the game's title screen, and a button that starts the game itself in its place.
+// The game is its own page (public/play/echo/, see scripts/media/build-echo-web.mjs) shown in a
+// frame; nothing of it is downloaded until the visitor asks. While it runs: full screen, stop
+// (which frees it entirely), and it pauses itself whenever it is scrolled out of view.
+// The three bars on the button are the game's three energy charges.
+import { still } from '../lib/media';
+import { asset, tr, type Locale } from '../i18n/config';
+import { ui } from '../i18n/ui';
+import web from '../data/echo-web.json';
+
+interface Props { media: string; src: string; lang: Locale; controls: string }
+const { media, src, lang, controls } = Astro.props;
+const s = still(media);
+const mb = (web.bytes / 1048576).toFixed(0);
+---
+
+<div class="arcade" data-arcade data-src={`${asset(src)}?lang=${lang}`}>
+  <div class="arcade__screen" data-arcade-screen>
+    <img class="arcade__still" src={s.src} srcset={s.srcset} sizes="(max-width: 900px) 100vw, 60vw" width={s.width} height={s.height} alt="" loading="lazy" decoding="async" />
+    <div class="arcade__call" data-arcade-call>
+      <button class="arcade__start" type="button" data-arcade-start aria-label={tr(ui.play.startLabel, lang)}>
+        <span class="arcade__charges" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>{tr(ui.play.start, lang)}</span>
+      </button>
+      <p class="arcade__weight">{tr(ui.play.weight, lang).replace('{mb}', mb)}</p>
+    </div>
+    <p class="arcade__failed" data-arcade-failed hidden>{tr(ui.play.failed, lang)}</p>
+    <button class="arcade__exit" type="button" data-arcade-exit>{tr(ui.nav.close, lang)}</button>
+  </div>
+  <div class="arcade__bar" data-arcade-bar hidden>
+    <p class="arcade__keys" dir="auto">{controls}</p>
+    <button class="arcade__tool" type="button" data-arcade-full>{tr(ui.play.full, lang)}</button>
+    <button class="arcade__tool" type="button" data-arcade-stop>{tr(ui.play.stop, lang)}</button>
+  </div>
+  <template data-arcade-frame>
+    <iframe class="arcade__frame" title={tr(ui.play.frame, lang)} allow="fullscreen; gamepad; autoplay" allowfullscreen></iframe>
+  </template>
+</div>
+
+<style>
+  .arcade { display: grid; gap: 0.7rem; }
+  .arcade__screen {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 3px;
+    background: #0d0f14;
+  }
+  .arcade__still { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; transition: opacity 0.5s var(--ease-out), filter 0.5s var(--ease-out); }
+  /* waiting to be played: the call sits in the dark along the foot of the cover */
+  .arcade__call {
+    position: absolute;
+    inset: auto 0 0 0;
+    display: grid;
+    justify-items: start;
+    gap: 0.55rem;
+    padding: 3.5rem clamp(0.9rem, 3%, 1.6rem) clamp(0.9rem, 4%, 1.5rem);
+    background: linear-gradient(0deg, rgb(8 9 13 / 0.85), rgb(8 9 13 / 0.5) 55%, rgb(8 9 13 / 0));
+    transition: opacity 0.4s var(--ease-out);
+  }
+  .arcade__start {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.9em;
+    padding: 0.95em 1.6em;
+    border-radius: 3px;
+    background: #121110;
+    color: var(--gold, #f0d7a1);
+    box-shadow: 0 0 0 1.5px rgb(150 116 48 / 0.95), 0 18px 40px -18px rgb(0 0 0 / 0.9);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    transition: color var(--dur-2), box-shadow var(--dur-2), transform 0.5s var(--ease-out);
+  }
+  :lang(ar) .arcade__start { letter-spacing: 0; text-transform: none; font-size: 0.95rem; }
+  .arcade__start:hover, .arcade__start:focus-visible { color: #fff1cc; box-shadow: 0 0 0 2px var(--gold, #f0d7a1), 0 18px 40px -18px rgb(0 0 0 / 0.9); transform: translateY(-2px); }
+  .arcade__start:focus-visible { outline: 2px solid var(--amber); outline-offset: 4px; }
+  /* the three charges: they fill one after another as the pointer comes near */
+  .arcade__charges { display: inline-flex; gap: 3px; padding: 3px; border: 1.5px solid currentColor; border-radius: 3px; direction: ltr; }
+  .arcade__charges i { inline-size: 6px; block-size: 13px; border-radius: 1px; background: currentColor; opacity: 0.25; transition: opacity 0.2s; }
+  .arcade__start:hover .arcade__charges i, .arcade__start:focus-visible .arcade__charges i { opacity: 1; }
+  .arcade__start:hover .arcade__charges i:nth-child(2), .arcade__start:focus-visible .arcade__charges i:nth-child(2) { transition-delay: 0.12s; }
+  .arcade__start:hover .arcade__charges i:nth-child(3), .arcade__start:focus-visible .arcade__charges i:nth-child(3) { transition-delay: 0.24s; }
+  .arcade__weight { font-size: 0.78rem; color: #cfc8b8; text-shadow: 0 1px 6px rgb(0 0 0 / 0.8); }
+  :lang(ar) .arcade__weight { font-size: 0.88rem; }
+  .arcade__failed { position: absolute; inset-inline: 1rem; inset-block-end: 1rem; padding: 0.7rem 0.9rem; border-radius: 3px; background: rgb(18 17 16 / 0.9); color: #f3eee2; font-size: 0.85rem; }
+
+  .arcade__frame { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; border: 0; background: #0d0f14; }
+  .arcade.is-on .arcade__call, .arcade.is-on .arcade__still { opacity: 0; pointer-events: none; }
+
+  .arcade__bar { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 1.4rem; }
+  .arcade__bar[hidden] { display: none; }
+  .arcade__keys { flex: 1 1 18rem; font-size: 0.78rem; color: #b5b0a2; letter-spacing: 0.02em; }
+  .arcade__tool { position: relative; padding-block: 0.3rem; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: #d6d3c8; transition: color var(--dur-2); }
+  :lang(ar) .arcade__tool { letter-spacing: 0; text-transform: none; font-size: 0.88rem; }
+  .arcade__tool:hover, .arcade__tool:focus-visible { color: var(--gold, #f0d7a1); }
+
+  /* full screen where the browser cannot put an element there (iPhone): the screen covers the page */
+  .arcade.is-full .arcade__screen { position: fixed; inset: 0; z-index: 1000; aspect-ratio: auto; border-radius: 0; }
+  .arcade__exit { display: none; position: absolute; z-index: 2; inset-block-start: 0.6rem; inset-inline-end: 0.6rem; padding: 0.45rem 0.8rem; border-radius: 3px; background: rgb(18 17 16 / 0.85); color: var(--gold, #f0d7a1); font-size: 0.8rem; font-weight: 600; }
+  .arcade.is-full .arcade__exit { display: block; }
+  .arcade__screen:fullscreen { aspect-ratio: auto; border-radius: 0; }
+</style>
+
+<script>
+  import { initArcades } from '../scripts/arcade';
+  initArcades();
+</script>

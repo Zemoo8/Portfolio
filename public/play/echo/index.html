@@ -1,0 +1,110 @@
+<!doctype html>
+<!-- ECHO, played in the browser. This page is the game's own window: the portfolio shows it in a
+     frame (src/components/ArcadeStage.astro) and it also works on its own. The build in Build/ is
+     published from Ahmed's GamePix package by scripts/media/build-echo-web.mjs.
+     The frame may ask it to pause or resume ({ echo: 'pause' | 'resume' }), for instance when the
+     game scrolls out of view: the game then sees its page as hidden, which is the moment its
+     GamePix plugin pauses time and sound. It reports { echo: 'progress', value }, 'ready', 'error',
+     and 'tab' (with `back`): the game takes every key, so Tab is handed to the page around it,
+     which moves focus on — no keyboard user is ever shut inside the game. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <meta name="robots" content="noindex">
+  <title>ECHO — Ahmed Baghouli</title>
+  <style>
+    html, body { margin: 0; block-size: 100%; background: #0d0f14; overflow: hidden; }
+    body { display: grid; place-items: center; font: 500 14px/1.4 system-ui, sans-serif; color: #f0d7a1; }
+    canvas { display: block; inline-size: min(100vw, 100vh * 16 / 9); block-size: min(100vh, 100vw * 9 / 16); background: #0d0f14; outline: none; }
+    .load { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; background: #0d0f14; transition: opacity 0.5s; }
+    .load.done { opacity: 0; pointer-events: none; }
+    .load b { font: 600 clamp(28px, 7vw, 54px)/1 Georgia, serif; letter-spacing: 0.32em; margin-inline-end: -0.32em; color: #f0d7a1; }
+    .bar { inline-size: min(60vw, 320px); block-size: 2px; background: rgb(240 215 161 / 0.18); }
+    .bar i { display: block; block-size: 100%; inline-size: 0; background: #f0d7a1; box-shadow: 0 0 8px #f0d7a1; transition: inline-size 0.2s; }
+    .load small { color: #a5a399; font-variant-numeric: tabular-nums; }
+    .load a { color: #f0d7a1; }
+  </style>
+</head>
+<body>
+  <canvas id="game" width="960" height="540" tabindex="-1"></canvas>
+  <div class="load" id="load" role="status"><b>ECHO</b><span class="bar"><i id="bar"></i></span><small id="note"></small></div>
+  <script>
+    (function () {
+      var lang = (new URLSearchParams(location.search).get('lang') || document.documentElement.lang).slice(0, 2);
+      var words = {
+        en: { loading: 'Loading', mb: 'MB', fail: 'This browser could not start the game.' },
+        fr: { loading: 'Chargement', mb: 'Mo', fail: 'Ce navigateur n’a pas pu lancer le jeu.' },
+        ar: { loading: 'جارٍ التحميل', mb: 'م.ب', fail: 'تعذّر على هذا المتصفح تشغيل اللعبة.' },
+      };
+      if (!words[lang]) lang = 'en';
+      var t = words[lang];
+      document.documentElement.lang = lang;
+      if (lang === 'ar') document.documentElement.dir = 'rtl';
+
+      var parentWin = window.parent !== window ? window.parent : null;
+      var tell = function (msg) { if (parentWin) parentWin.postMessage(Object.assign({ echo: '' }, msg), location.origin); };
+      // (registered before the game's own key handling, so it runs first; ECHO never uses Tab)
+      if (parentWin) addEventListener('keydown', function (e) {
+        if (e.key !== 'Tab') return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        tell({ echo: 'tab', back: e.shiftKey });
+      }, true);
+
+      // Pause on request: the page reports itself hidden, which is when the game pauses itself.
+      var forced = false;
+      var proto = Object.getOwnPropertyDescriptor(Document.prototype, 'hidden');
+      var protoState = Object.getOwnPropertyDescriptor(Document.prototype, 'visibilityState');
+      Object.defineProperty(document, 'hidden', { configurable: true, get: function () { return forced || proto.get.call(document); } });
+      Object.defineProperty(document, 'visibilityState', { configurable: true, get: function () { return forced ? 'hidden' : protoState.get.call(document); } });
+      addEventListener('message', function (e) {
+        if (e.origin !== location.origin || !e.data || typeof e.data.echo !== 'string') return;
+        var want = e.data.echo === 'pause';
+        if (e.data.echo !== 'pause' && e.data.echo !== 'resume') return;
+        if (want === forced) return;
+        forced = want;
+        document.dispatchEvent(new Event('visibilitychange'));
+        if (!forced) canvas.focus();
+      });
+
+      var canvas = document.getElementById('game');
+      var bar = document.getElementById('bar');
+      var note = document.getElementById('note');
+      var total = 27772928;
+      var show = function (p) {
+        bar.style.inlineSize = Math.round(p * 100) + '%';
+        note.textContent = t.loading + ' · ' + (p * total / 1048576).toFixed(1) + ' / ' + (total / 1048576).toFixed(1) + ' ' + t.mb;
+        tell({ echo: 'progress', value: p });
+      };
+      show(0);
+      var fail = function () {
+        note.textContent = t.fail;
+        tell({ echo: 'error' });
+      };
+      var s = document.createElement('script');
+      s.src = 'Build/html5.loader.js';
+      s.onerror = fail;
+      s.onload = function () {
+        createUnityInstance(canvas, {
+          dataUrl: 'Build/html5.data.gz',
+          frameworkUrl: 'Build/html5.framework.js.gz',
+          codeUrl: 'Build/html5.wasm.gz',
+          streamingAssetsUrl: 'StreamingAssets',
+          companyName: 'Zemoo8',
+          productName: 'ECHO',
+          productVersion: '1.0.0',
+          devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+          autoSyncPersistentDataPath: true,
+        }, show).then(function () {
+          document.getElementById('load').classList.add('done');
+          canvas.focus();
+          tell({ echo: 'ready' });
+        }).catch(fail);
+      };
+      document.body.append(s);
+      addEventListener('pointerdown', function () { canvas.focus(); });
+    })();
+  </script>
+</body>
+</html>

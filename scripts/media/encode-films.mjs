@@ -28,7 +28,10 @@ const HOME = path.resolve(ROOT, '../..'); // files Ahmed pointed to outside the 
  *  card: also make the small orbit version (true, or { start, end } for a highlight loop)
  *  poster: seconds into the finished film
  *  pillar: [w, h, x, y] of a vertical film letterboxed in a wide frame — it is re-framed as the
- *  sharp column over a soft, blurred glow of itself instead of flat black bars */
+ *  sharp column over a soft, blurred glow of itself instead of flat black bars
+ *  cuts: [[file, start, end], …] joined into one master first, each cut cropped to `crop`
+ *  ('w:h:x:y') and faded in and out of black */
+const LIVRABLE = path.join(USER, 'livrable/1_Video/Gameplay_by_region');
 const FILMS = {
   // Produced films, all 1080x1350 (4:5): each is re-framed as its sharp column over a soft glow of itself.
   // AI Eyes — the v2 ad (Remotion project at ~/aieyes-ad); replaced the first "AI Eyes AD" on 2026-10-13
@@ -45,6 +48,21 @@ const FILMS = {
   'cheezy/app-mobile': { self: true, width: 720, crf: 23 },
   'scraping/showcase-desktop': { self: true, width: 1600, crf: 23, card: true },
   'subway-runner/showcase-desktop': { self: true, width: 1440, crf: 23, card: true },
+  // The two games' presentation films, as delivered (livrable = WICKFALL, livrable1 = ECHO)
+  'wickfall/film': { src: path.join(USER, 'livrable/1_Video/WICKFALL_Presentation.mp4'), width: 1280, crf: 24, poster: 3 },
+  // (ECHO's from its first level to "The End": the slides before and after it are in French)
+  'echo/film': { src: path.join(USER, 'livrable1/1_Video/ECHO_Presentation.mp4'), start: 20.7, end: 109.4, width: 1280, crf: 24, poster: 64.3 },
+  // WICKFALL's candle stage (Play chapter): four regions played by the game's test bot, cropped
+  // below the narration captions burned into the top of each clip
+  'wickfall/lit': {
+    cuts: [
+      [path.join(LIVRABLE, 'Stage4_R1_TallowFields.mp4'), 86, 96],
+      [path.join(LIVRABLE, 'Stage5_R3_SootFoundries.mp4'), 62, 71],
+      [path.join(LIVRABLE, 'Stage5_R4_GlassCathedral.mp4'), 63, 73],
+      [path.join(LIVRABLE, 'Stage6_R6_Boss_and_EndingA.mp4'), 47, 57],
+    ],
+    crop: '1140:570:150:240', width: 960, crf: 25,
+  },
 };
 
 const run = (cmd, args) => execFileSync(cmd, args, { stdio: ['ignore', 'pipe', 'pipe'] }).toString();
@@ -99,6 +117,16 @@ for (const [key, f] of Object.entries(FILMS)) {
   }
   fs.mkdirSync(path.dirname(out), { recursive: true });
   let src = f.src;
+  if (f.cuts) {
+    src = path.join(MASTERS, `${key.replace('/', '__')}.mp4`);
+    const FADE = 0.4;
+    const inputs = f.cuts.flatMap(([file, s, e]) => ['-ss', String(s), '-to', String(e), '-i', file]);
+    const parts = f.cuts.map(([, s, e], i) =>
+      `[${i}:v]crop=${f.crop},setpts=PTS-STARTPTS,fade=t=in:st=0:d=${FADE},fade=t=out:st=${e - s - FADE}:d=${FADE},setsar=1[c${i}]`);
+    run('ffmpeg', ['-y', '-loglevel', 'error', ...inputs, '-an', '-filter_complex',
+      `${parts.join(';')};${f.cuts.map((_, i) => `[c${i}]`).join('')}concat=n=${f.cuts.length}:v=1:a=0[v]`, '-map', '[v]',
+      '-c:v', 'libx264', '-preset', 'slow', '-crf', '14', '-pix_fmt', 'yuv420p', src]);
+  }
   if (f.self) {
     src = path.join(MASTERS, `${key.replace('/', '__')}.mp4`);
     if (!fs.existsSync(src)) fs.copyFileSync(out, src); // keep our first encode as the master

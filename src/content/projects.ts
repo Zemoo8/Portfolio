@@ -25,7 +25,7 @@ export type Project = {
   built: L[];
   notes?: L[];
   metric?: { value: string; label: L };
-  links: { label: 'live' | 'source'; href: string; text?: string }[];
+  links: { label: 'live' | 'source' | 'download'; href: string; text?: string }[];
   /** Accent used for the project's atmosphere (sampled from the project itself). */
   tone: string;
   /** Films are detected at build time: drop the file in and it appears.
@@ -38,6 +38,11 @@ export type Project = {
   feature?: { title: L; body: L; film?: string; poster?: string; orientation: 'landscape' | 'portrait' };
   caveat?: L;
   size: 'lead' | 'major' | 'minor';
+  /** A game with a stage of its own in the Play chapter (it is not on the orbit).
+   *  stage 'light': the visitor's pointer carries the game's light over `media` (a film key);
+   *  stage 'play': the game itself runs in the page from `web` (under public/), `media` is the
+   *  still shown until it is started. */
+  game?: { stage: 'light' | 'play'; media: string; rule: L; controls: L; web?: string };
 };
 
 const a = (en: string, fr: string, ar: string): L => ({ en, fr, ar });
@@ -363,6 +368,148 @@ export const projects: Project[] = [
     film: { desktop: 'subway-runner/showcase-desktop' },
     cover: { src: 'subway-runner/gameplay', kind: 'desktop', alt: a('SubwayRunner gameplay', 'Gameplay de SubwayRunner', 'لقطة من لعب SubwayRunner') },
     gallery: [],
+  },
+  {
+    slug: 'wickfall',
+    index: '07',
+    title: 'WICKFALL',
+    size: 'major',
+    tone: '#e8b25a',
+    category: a('Game · 2D action RPG', 'Jeu · RPG d’action 2D', 'لعبة · أدوار وحركة ثنائية الأبعاد'),
+    tagline: a(
+      'A candle-lit action RPG where your wax is your life and your light.',
+      'Un RPG d’action à la lueur d’une bougie, où la cire est à la fois votre vie et votre lumière.',
+      'لعبة أدوار وحركة على ضوء شمعة، شمعُك فيها حياتُك ونورُك.',
+    ),
+    summary: a(
+      'A top-down pixel-art action RPG in Unity 6. You are the last Wickbearer, a candle golem crossing six dark regions to relight a dead hearth, and one resource does everything: wax is your health, your light and your risk. Burn bright to see and hit hard, trim your wick to hide — you can’t be strong and hidden at the same time.',
+      'Un RPG d’action en vue de dessus et en pixel art, sous Unity 6. Vous êtes le dernier Porte-mèche, un golem-bougie qui traverse six régions plongées dans le noir pour rallumer un foyer éteint, et une seule ressource fait tout : la cire est votre vie, votre lumière et votre risque. Brillez pour voir et frapper fort, raccourcissez la mèche pour vous cacher — impossible d’être fort et caché à la fois.',
+      'لعبة أدوار وحركة بمنظور علوي وفن البكسل، مبنية بـ Unity 6. أنت آخر حاملي الفتيل، تمثالٌ من شمع يعبر ستّ مناطق غارقة في الظلام ليعيد إشعال موقدٍ خمد، ومورد واحد يفعل كل شيء: الشمع هو صحتك ونورك ومخاطرتك. توهّج لترى وتضرب بقوة، وقصّ فتيلك لتختبئ — لا يمكنك أن تكون قويًا ومختبئًا في آنٍ واحد.',
+    ),
+    year: '2026',
+    role: a('Solo — game design, programming, art and sound made in code', 'Seul — game design, programmation, art et son produits par le code', 'بمفردي — تصميم اللعبة والبرمجة، ورسوم وأصوات مولَّدة بالشيفرة'),
+    context: a(
+      '2D game development coursework, reviewed in eight stages from concept to release',
+      'Cours de développement de jeux 2D, évalué en huit étapes, de la conception à la sortie',
+      'مقرر تطوير الألعاب ثنائية الأبعاد، قُيِّم على ثماني مراحل من الفكرة إلى الإصدار',
+    ),
+    stack: ['Unity 6', 'C#', 'URP 2D', 'ScriptableObjects', 'Unity Test Framework', 'Python', 'NumPy', 'Pillow'],
+    built: [
+      a('Six regions, each with its own mechanic — warning geysers, a canopy that hides you, presses on a rhythm, light beams steered through crystals, a cave that exists only where you shine — and the Hollow King, a three-phase boss with three endings.',
+        'Six régions, chacune avec sa mécanique — geysers qui préviennent, canopée qui vous cache, presses en rythme, rayons de lumière guidés par des cristaux, une grotte qui n’existe que là où vous brillez — et le Roi Creux, un boss en trois phases avec trois fins.',
+        'ستّ مناطق لكلٍّ منها آليتها — ينابيع حارّة تُنذر قبل أن تثور، وغطاء أشجار يخفيك، ومكابس تضرب على إيقاع، وأشعة ضوء توجَّه عبر البلّورات، وكهف لا يوجد إلا حيث تتوهّج — ثم الملك الأجوف، زعيم بثلاث مراحل وثلاث نهايات.'),
+      a('Light as the core system: the player’s flame is a real URP 2D light with wall shadows, its size also sets how far creatures notice you, and five flames each hurt different creatures.',
+        'La lumière comme système central : la flamme du joueur est une vraie lumière 2D URP, avec les ombres des murs ; sa taille fixe aussi la distance à laquelle les créatures vous repèrent, et cinq flammes blessent chacune d’autres créatures.',
+        'الضوء هو النظام الأساسي: شعلة اللاعب ضوء URP ثنائي الأبعاد حقيقي يُسقط ظلال الجدران، وحجمها يحدّد أيضًا المسافة التي تلحظك منها المخلوقات، وخمس شعلات تؤذي كلٌّ منها مخلوقات مختلفة.'),
+      a('A data-driven, event-based architecture: every number from the design document lives in ScriptableObjects and a test checks them against it; systems talk only through event channels; creatures run on small state machines with pooled, allocation-free physics queries.',
+        'Une architecture pilotée par les données et les événements : chaque valeur du document de conception vit dans des ScriptableObjects et un test les vérifie ; les systèmes ne communiquent que par des canaux d’événements ; les créatures tournent sur de petites machines à états, avec des requêtes physiques mutualisées et sans allocation.',
+        'بنية تقودها البيانات والأحداث: كل رقم من وثيقة التصميم محفوظ في ScriptableObjects ويتحقّق منه اختبار، والأنظمة لا تتواصل إلا عبر قنوات أحداث، والمخلوقات تعمل بآلات حالة صغيرة مع استعلامات فيزيائية مُعاد استخدامها دون حجز للذاكرة.'),
+      a('Content made in code: levels are written as text maps, and the pixel art, sound effects and music are generated by Python scripts written for the game.',
+        'Un contenu produit par le code : les niveaux sont écrits comme des cartes en texte, et le pixel art, les effets sonores et la musique sont générés par des scripts Python écrits pour le jeu.',
+        'محتوى مصنوع بالشيفرة: المستويات مكتوبة كخرائط نصية، وفن البكسل والمؤثرات الصوتية والموسيقى مولَّدة بسكربتات بايثون كُتبت للعبة.'),
+    ],
+    notes: [
+      a('Tested by 77 unit tests and by play tests in which a bot clears every region and reaches every ending; the film above is cut from those bot runs.',
+        'Testé par 77 tests unitaires et par des tests de jeu où un bot termine chaque région et atteint chaque fin ; le film ci-dessus est monté à partir de ces parties.',
+        'مختبَرة بـ 77 اختبار وحدة، وباختبارات لعب يُنهي فيها روبوتٌ كل منطقة ويبلغ كل نهاية؛ والفيلم أعلاه مُركَّب من تلك الجولات.'),
+      a('About 16,700 lines of runtime C#, plus editor tools that build the scenes and prefabs. Encrypted saves with a backup copy; English and French; keyboard, mouse or gamepad.',
+        'Environ 16 700 lignes de C# pour le jeu, plus des outils d’éditeur qui construisent les scènes et les prefabs. Sauvegarde chiffrée avec copie de secours ; anglais et français ; clavier, souris ou manette.',
+        'نحو 16,700 سطر من C# للعبة، إضافةً إلى أدوات محرّر تبني المشاهد والقوالب. حفظ مشفّر مع نسخة احتياطية؛ بالإنجليزية والفرنسية؛ بلوحة المفاتيح والفأرة أو بذراع التحكم.'),
+    ],
+    metric: { value: '77', label: a('unit tests — and a bot that clears all six regions', 'tests unitaires — et un bot qui termine les six régions', 'اختبار وحدة — وروبوت يُنهي المناطق الستّ') },
+    links: [
+      { label: 'download', href: 'https://github.com/Zemoo8/Wickfall/releases/tag/v1.0', text: 'WICKFALL v1.0 · Windows' },
+      { label: 'source', href: 'https://github.com/Zemoo8/Wickfall', text: 'Zemoo8/Wickfall' },
+    ],
+    film: {
+      desktop: 'wickfall/film',
+      credit: a('Presentation film, recorded in the game while its test bot plays', 'Film de présentation, enregistré dans le jeu pendant que son bot de test joue', 'فيلم العرض، مسجَّل داخل اللعبة أثناء لعب روبوت الاختبار'),
+    },
+    cover: { src: 'wickfall/cover', kind: 'desktop', alt: a('WICKFALL: the Wickbearer in the Tallow Fields', 'WICKFALL : le Porte-mèche dans les Champs de Suif', 'WICKFALL: حامل الفتيل في حقول الشحم') },
+    gallery: [
+      { src: 'wickfall/r1-shrine', kind: 'desktop', alt: a('Tallow Fields: a flame shrine', 'Champs de Suif : un autel de flamme', 'حقول الشحم: مذبح شعلة') },
+      { src: 'wickfall/r2-vine', kind: 'desktop', alt: a('Wickwood: under a canopy no light gets through', 'Bois-Mèche : sous une canopée que la lumière ne traverse pas', 'غابة الفتائل: تحت غطاء لا ينفذ منه الضوء') },
+      { src: 'wickfall/r3-presses', kind: 'desktop', alt: a('Soot Foundries: presses that slam on a rhythm', 'Fonderies de Suie : des presses qui frappent en rythme', 'مسابك السُّخام: مكابس تضرب على إيقاع') },
+      { src: 'wickfall/r4-rose', kind: 'desktop', alt: a('Glass Cathedral: lighting the rose window, one flame colour per panel', 'Cathédrale de Verre : allumer la rosace, une couleur de flamme par panneau', 'كاتدرائية الزجاج: إضاءة النافذة الوردية، لون شعلة لكل لوح') },
+      { src: 'wickfall/r5-unlit', kind: 'desktop', alt: a('Deep Hollow: only what your flame lights exists', 'Creux Profond : seul existe ce que votre flamme éclaire', 'الجوف العميق: لا يوجد إلا ما تضيئه شعلتك') },
+    ],
+    game: {
+      stage: 'light',
+      media: 'wickfall/lit',
+      rule: a('Wax = life = light = risk.', 'Cire = vie = lumière = risque.', 'الشمع = الحياة = النور = المخاطرة.'),
+      controls: a('WASD or arrows to move · J to attack · hold Shift to trim your wick · Space to dodge', 'WASD ou flèches pour bouger · J pour attaquer · Maj enfoncée pour raccourcir la mèche · Espace pour esquiver', 'WASD أو الأسهم للحركة · J للهجوم · اضغط Shift باستمرار لقصّ الفتيل · المسافة للمراوغة'),
+    },
+  },
+  {
+    slug: 'echo',
+    index: '08',
+    title: 'ECHO',
+    size: 'major',
+    tone: '#3fd0e0',
+    category: a('Game · 2D platformer for the browser', 'Jeu · plateforme 2D pour le navigateur', 'لعبة · منصّات ثنائية الأبعاد للمتصفح'),
+    tagline: a(
+      'A sci-fi platformer where every dash is a decision — and you can play it right here.',
+      'Un jeu de plateforme de science-fiction où chaque dash est une décision — et vous pouvez y jouer ici même.',
+      'لعبة منصّات من الخيال العلمي، كل اندفاعة فيها قرار — ويمكنك أن تلعبها هنا.',
+    ),
+    summary: a(
+      'A pixel-art platformer built in Unity 6 for the browser (WebGL, packaged for GamePix). One idea runs through all of it: the dash — the heroine’s best move — crosses gaps, breaks barriers and destroys machines, but costs one of only three energy charges, and every level ends at a door only a dash can break. Three levels, a three-phase boss, and a rescue at the end.',
+      'Un jeu de plateforme en pixel art, construit avec Unity 6 pour le navigateur (WebGL, empaqueté pour GamePix). Une seule idée le traverse : le dash — le meilleur mouvement de l’héroïne — franchit les vides, brise les barrières et détruit les machines, mais coûte l’une de trois charges d’énergie seulement, et chaque niveau se termine par une porte que seul un dash peut briser. Trois niveaux, un boss en trois phases et un sauvetage pour finir.',
+      'لعبة منصّات بفن البكسل، مبنية بـ Unity 6 للمتصفح (WebGL، ومُعدّة لمنصة GamePix). فكرة واحدة تسري فيها كلها: الاندفاعة — أفضل حركات البطلة — تعبر الفجوات وتكسر الحواجز وتدمّر الآلات، لكنها تكلّف شحنة من ثلاث شحنات طاقة فقط، وكل مستوى ينتهي بباب لا تكسره إلا اندفاعة. ثلاثة مستويات، وزعيم بثلاث مراحل، ونجدة في النهاية.',
+    ),
+    year: '2026',
+    role: a('Solo — design, programming, levels, testing', 'Seul — conception, programmation, niveaux, tests', 'بمفردي — التصميم والبرمجة والمستويات والاختبار'),
+    context: a(
+      '2D game development coursework, reviewed in eight stages from concept to GamePix',
+      'Cours de développement de jeux 2D, évalué en huit étapes, de la conception à GamePix',
+      'مقرر تطوير الألعاب ثنائية الأبعاد، قُيِّم على ثماني مراحل من الفكرة إلى GamePix',
+    ),
+    stack: ['Unity 6', 'C#', 'URP 2D', 'WebGL', 'GamePix SDK', 'Unity Test Framework', 'Python'],
+    built: [
+      a('The dash economy: three charges, energy cells to refill them, barriers and machines only a dash can break, and core locks that open only if you keep enough charges — spend or save, every time.',
+        'L’économie du dash : trois charges, des cellules d’énergie pour les remplir, des barrières et des machines que seul un dash peut briser, et des verrous qui ne s’ouvrent que si l’on garde assez de charges — dépenser ou garder, à chaque fois.',
+        'اقتصاد الاندفاعة: ثلاث شحنات، وخلايا طاقة لإعادة ملئها، وحواجز وآلات لا تكسرها إلا اندفاعة، وأقفال لا تُفتح إلا إذا احتفظت بشحنات كافية — أن تُنفق أو تدّخر، في كل مرة.'),
+      a('Forgiving controls tuned as data: 0.10 s of coyote time, a 0.12 s jump buffer, a variable jump, and a dash of exactly 4.5 units in 0.15 s, counted in physics steps so it is the same at any frame rate.',
+        'Des commandes tolérantes, réglées comme des données : 0,10 s de temps de coyote, 0,12 s de mémoire du saut, un saut variable et un dash d’exactement 4,5 unités en 0,15 s, compté en pas de physique pour être identique à toute fréquence d’images.',
+        'تحكّم متسامح مضبوط كبيانات: 0.10 ث من «زمن الذئب»، و0.12 ث لتذكّر القفزة، وقفزة متغيّرة، واندفاعة بطول 4.5 وحدات بالضبط في 0.15 ث، محسوبة بخطوات الفيزياء لتبقى نفسها مهما كان معدّل الإطارات.'),
+      a('The Guardian, a three-phase boss you can only hit by dashing into its open core; a death restarts the phase, never the whole fight.',
+        'Le Gardien, un boss en trois phases qu’on ne touche qu’en dashant dans son cœur ouvert ; une mort fait recommencer la phase, jamais tout le combat.',
+        'الحارس، زعيم بثلاث مراحل لا يُصاب إلا باندفاعة نحو قلبه المكشوف؛ والموت يعيد المرحلة فقط، لا القتال كلّه.'),
+      a('Made for the browser: keyboard, gamepad or on-screen touch buttons; the GamePix plugin pauses time and sound when the tab is hidden, and progress is saved in the browser.',
+        'Pensé pour le navigateur : clavier, manette ou boutons tactiles à l’écran ; le plugin GamePix met en pause le temps et le son quand l’onglet est caché, et la progression est enregistrée dans le navigateur.',
+        'مصنوعة للمتصفح: لوحة المفاتيح أو ذراع التحكم أو أزرار لمس على الشاشة؛ ويوقف ملحق GamePix الزمن والصوت حين يُخفى التبويب، ويُحفظ التقدّم في المتصفح.'),
+    ],
+    notes: [
+      a('52 automated tests in Edit and Play mode, including bots that run, jump and dash through each level and beat the Guardian. Scenes, prefabs and levels are built by editor “factories”, so the whole game can be regenerated and every change shows in Git.',
+        '52 tests automatisés en mode Edit et Play, dont des bots qui courent, sautent et dashent à travers chaque niveau et battent le Gardien. Les scènes, prefabs et niveaux sont construits par des « usines » d’éditeur : tout le jeu peut être régénéré, et chaque changement se voit dans Git.',
+        '52 اختبارًا آليًا في وضعَي Edit وPlay، منها روبوتات تجري وتقفز وتندفع عبر كل مستوى وتهزم الحارس. المشاهد والقوالب والمستويات تبنيها «مصانع» داخل المحرّر، فيمكن إعادة توليد اللعبة كلها ويظهر كل تغيير في Git.'),
+      a('The heroine, backgrounds, sounds and music come from CC0 packs (Luis Zuno, Kenney, SRG774, credited in the repository); the tiles, energy cells, barriers, the Guardian, the interface and the logo are drawn by a Python script written for the game.',
+        'L’héroïne, les décors, les sons et la musique viennent de packs CC0 (Luis Zuno, Kenney, SRG774, crédités dans le dépôt) ; les tuiles, cellules d’énergie, barrières, le Gardien, l’interface et le logo sont dessinés par un script Python écrit pour le jeu.',
+        'البطلة والخلفيات والأصوات والموسيقى من حزم CC0 (Luis Zuno وKenney وSRG774، مذكورة في المستودع)؛ أما البلاطات وخلايا الطاقة والحواجز والحارس والواجهة والشعار فيرسمها سكربت بايثون كُتب للعبة.'),
+    ],
+    metric: { value: '3', label: a('energy charges — and every exit door needs a dash', 'charges d’énergie — et chaque porte de sortie exige un dash', 'شحنات طاقة — وكل باب خروج يتطلّب اندفاعة') },
+    links: [{ label: 'source', href: 'https://github.com/Zemoo8/Echo-game', text: 'Zemoo8/Echo-game' }],
+    film: {
+      desktop: 'echo/film',
+      credit: a('From the presentation film, captured in the game (its corner notes are in French)', 'Extrait du film de présentation, capturé dans le jeu', 'من فيلم العرض، ملتقَط داخل اللعبة (ملاحظاته في الزاوية بالفرنسية)'),
+    },
+    cover: { src: 'echo/cover', kind: 'desktop', alt: a('ECHO: the heroine mid-dash, three charges in the corner', 'ECHO : l’héroïne en plein dash, trois charges dans le coin', 'ECHO: البطلة في منتصف اندفاعة، وثلاث شحنات في الزاوية') },
+    gallery: [
+      { src: 'echo/menu', kind: 'desktop', alt: a('The title screen: “Every dash is a decision”', 'L’écran titre : « Every dash is a decision »', 'شاشة العنوان: «كل اندفاعة قرار»') },
+      { src: 'echo/level1', kind: 'desktop', alt: a('Level 1, Awakening: the abandoned lab', 'Niveau 1, Éveil : le laboratoire abandonné', 'المستوى 1، الاستيقاظ: المختبر المهجور') },
+      { src: 'echo/level2', kind: 'desktop', alt: a('Level 2, Security Wing: drones and turrets', 'Niveau 2, Aile de sécurité : drones et tourelles', 'المستوى 2، جناح الأمن: طائرات مسيّرة وأبراج') },
+      { src: 'echo/level3', kind: 'desktop', alt: a('Level 3, Energy Core: locks that want charges kept', 'Niveau 3, Cœur énergétique : des verrous qui veulent des charges gardées', 'المستوى 3، قلب الطاقة: أقفال تريد شحنات مدّخرة') },
+      { src: 'echo/boss', kind: 'desktop', alt: a('The Guardian, its core closed (red) — a dash would bounce off', 'Le Gardien, cœur fermé (rouge) : un dash rebondirait', 'الحارس وقلبه مغلق (أحمر) — الاندفاعة سترتدّ عنه') },
+      { src: 'echo/colours', kind: 'desktop', alt: a('The colour language: cyan is energy, red is danger, green is the way out', 'Le code couleur : cyan pour l’énergie, rouge pour le danger, vert pour la sortie', 'لغة الألوان: السماوي للطاقة، والأحمر للخطر، والأخضر للمخرج') },
+      { src: 'echo/hero-sheet', kind: 'desktop', alt: a('The heroine’s animations: idle, run, jump, dash, victory', 'Les animations de l’héroïne : repos, course, saut, dash, victoire', 'حركات البطلة: الوقوف والجري والقفز والاندفاع والفوز') },
+    ],
+    game: {
+      stage: 'play',
+      media: 'echo/cover',
+      web: 'play/echo/',
+      rule: a('Every dash is a decision.', 'Chaque dash est une décision.', 'كل اندفاعة قرار.'),
+      controls: a('A / D or arrows to move · Space to jump (hold for higher) · Shift to dash · Esc to pause', 'A / D ou flèches pour bouger · Espace pour sauter (maintenir pour plus haut) · Maj pour dasher · Échap pour la pause', 'A / D أو الأسهم للحركة · المسافة للقفز (اضغط مطولًا لقفزة أعلى) · Shift للاندفاع · Esc للإيقاف المؤقت'),
+    },
   },
 ];
 
