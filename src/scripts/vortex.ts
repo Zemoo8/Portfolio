@@ -1,8 +1,10 @@
 // The air element: a WebGL smoke vortex (three wispy arms, differential rotation, domain-warped
 // fbm) on deep ink. Rendered at reduced resolution — smoke is soft, so it upscales cleanly.
 // Its eye sits exactly on the air emblem (the orbit's centre) and it turns at one constant,
-// slow pace — it does not follow the pointer or react to scrolling or to the orbit. Drawn at
-// 30 fps (smoke is slow) and paused when off-screen, in a hidden tab, with reduced motion
+// slow pace — it does not follow the pointer or react to scrolling. When the ring is reached, gold
+// is drawn into it, from its edge to the eye, and stays in the smoke as threads and dust; each time
+// the ring turns to another project a wave of light runs out through the gold, with lightning.
+// Drawn at 30 fps (smoke is slow) and paused when off-screen, in a hidden tab, with reduced motion
 // (single frame) or with motion switched off.
 // Where the browser can, all of it runs in a worker (vortex.worker.ts): creating a WebGL context
 // alone held the page's thread for 40–170 ms. The page keeps only the measuring.
@@ -21,8 +23,8 @@ async function connect(canvas: HTMLCanvasElement): Promise<Vortex | null> {
         worker.postMessage({ canvas: off }, [off]);
       });
       if (!ok) { worker.terminate(); return null; } // the canvas is spent: the CSS ink ground remains
-      const say = (run: 'start' | 'stop' | 'still') => worker.postMessage({ run });
-      return { size: (size: Frame) => worker.postMessage({ size }), start: () => say('start'), stop: () => say('stop'), still: () => say('still') };
+      const say = (run: 'start' | 'stop' | 'still' | 'gild' | 'wave') => worker.postMessage({ run });
+      return { size: (size: Frame) => worker.postMessage({ size }), start: () => say('start'), stop: () => say('stop'), still: () => say('still'), gild: () => say('gild'), wave: () => say('wave') };
     } catch { /* no module workers: draw here instead, if the canvas is still ours */ }
   }
   try {
@@ -30,7 +32,8 @@ async function connect(canvas: HTMLCanvasElement): Promise<Vortex | null> {
   } catch { return null; }
 }
 
-export async function mountVortex(canvas: HTMLCanvasElement, anchor?: HTMLElement | null) {
+/** `ring`: what turns round the eye. The gold comes when it is reached, and answers its turning. */
+export async function mountVortex(canvas: HTMLCanvasElement, anchor?: HTMLElement | null, ring?: HTMLElement | null) {
   // measured before the canvas is handed over, and again whenever the layout changes
   // render scale: soft smoke tolerates half resolution; smaller on small screens
   const scale = () => Math.min(devicePixelRatio || 1, 1.5) * (innerWidth < 800 ? 0.45 : 0.55);
@@ -65,5 +68,9 @@ export async function mountVortex(canvas: HTMLCanvasElement, anchor?: HTMLElemen
   document.addEventListener('visibilitychange', sync);
   document.addEventListener('motionchange', sync);
   canvas.classList.add('is-ready');
+  if (ring) {
+    new IntersectionObserver(([e], watch) => { if (e.isIntersecting) { watch.disconnect(); vortex.gild(); } }, { threshold: 0.35 }).observe(ring);
+    ring.addEventListener('ringturn', () => vortex.wave());
+  }
   return { stop: () => vortex.stop() };
 }

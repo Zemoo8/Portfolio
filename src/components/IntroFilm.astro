@@ -70,11 +70,11 @@ const gateLabel = hasFilm ? `${tr(ui.intro.play, lang)} — ${tr(ui.intro.label,
         <span>{tr(ui.intro.choose, lang)}</span>
         <div class="gate__tabs" role="tablist" aria-label={tr(ui.intro.choose, lang)}>
           {locales.map((l) => (
-            <button type="button" role="tab" lang={l} aria-selected={l === lang ? 'true' : 'false'} data-intro-tab={l}>{localeMeta[l].name}</button>
+            <button type="button" role="tab" lang={l} aria-controls="intro-screen" aria-selected={l === lang ? 'true' : 'false'} data-intro-tab={l}>{localeMeta[l].name}</button>
           ))}
         </div>
       </div>
-      <div class="gust__screen">
+      <div class="gust__screen" id="intro-screen" role="tabpanel" aria-label={tr(ui.intro.label, lang)}>
         <video class="gust__video" playsinline preload="none" hidden data-intro-video></video>
         <p class="gust__cc" hidden data-intro-cc-text><span></span></p>
         <div class="gust__soon" data-intro-placeholder>
@@ -159,7 +159,7 @@ const gateLabel = hasFilm ? `${tr(ui.intro.play, lang)} — ${tr(ui.intro.label,
   :lang(ar) .gate__hint-text { font-family: var(--font-arabic-display); font-style: normal; font-size: clamp(1.05rem, 0.85rem + 0.6vw, 1.35rem); line-height: 1.6; }
   :lang(ar) .gate__hint-text em { font-style: normal; }
   .gate__hint-arrow { inline-size: clamp(4.2rem, 3rem + 3vw, 6rem); margin-block-start: 0.2rem; margin-inline-end: -2.2rem; overflow: visible; }
-  [dir='rtl'] .gate__hint-arrow { scale: -1 1; }
+  :global([dir='rtl']) .gate__hint-arrow { scale: -1 1; }
   .gate__hint-stroke, .gate__hint-head { stroke-dasharray: 1; stroke-dashoffset: 1; animation: hint-draw 0.9s var(--ease-out) forwards; }
   .gate__hint-stroke { animation-delay: 1.4s; }
   .gate__hint-head { animation-delay: 2.1s; animation-duration: 0.35s; }
@@ -168,17 +168,18 @@ const gateLabel = hasFilm ? `${tr(ui.intro.play, lang)} — ${tr(ui.intro.label,
   @keyframes hint-in { from { opacity: 0; translate: 0 6px; } }
   .gate__hint-arrow { animation: hint-nudge 2.6s 3s ease-in-out infinite; }
   @keyframes hint-nudge { 50% { translate: 4px 5px; } }
-  [dir='rtl'] .gate__hint-arrow { animation-name: hint-nudge-rtl; }
+  :global([dir='rtl']) .gate__hint-arrow { animation-name: hint-nudge-rtl; }
   @keyframes hint-nudge-rtl { 50% { translate: -4px 5px; } }
 
   /* on narrow screens the gate is centred, so the invitation sits above it and points down */
   @media (max-width: 900px) {
     .gate__hint { inset-block-start: auto; inset-block-end: 97%; inset-inline: 0; justify-items: center; inline-size: auto; }
     .gate__hint-arrow { inline-size: 3.2rem; margin: 0; rotate: 28deg; }
-    [dir='rtl'] .gate__hint-arrow { rotate: -28deg; }
+    :global([dir='rtl']) .gate__hint-arrow { rotate: -28deg; }
     .gate { padding-block-start: 4.2rem; }
   }
 
+  /* the painter's seal, the one touch of vermilion on the silk */
   .gate__seal {
     position: absolute;
     z-index: 2;
@@ -189,16 +190,16 @@ const gateLabel = hasFilm ? `${tr(ui.intro.play, lang)} — ${tr(ui.intro.label,
     display: flex;
     align-items: center;
     gap: 0.4rem;
-    padding: 0.55rem 1.15rem 0.55rem 0.95rem;
+    padding: 0.62rem 1.2rem 0.6rem 1rem;
     isolation: isolate;
     font-size: 0.68rem;
     font-weight: 600;
     letter-spacing: 0.2em;
     text-transform: uppercase;
-    color: var(--cloud);
+    color: #fbf4e4;
     transition: scale 0.5s var(--ease-out);
   }
-  .gate__seal::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--rust); -webkit-mask: url('/ink/swash.png') center / 100% 100% no-repeat; mask: url('/ink/swash.png') center / 100% 100% no-repeat; }
+  .gate__seal::before { content: ''; position: absolute; inset: 0; z-index: -1; background: #b33c1a; -webkit-mask: url('/ink/seal.png') center / 100% 100% no-repeat; mask: url('/ink/seal.png') center / 100% 100% no-repeat; }
   .gate__seal svg { inline-size: 0.85rem; block-size: 0.85rem; }
   :lang(ar) .gate__seal { letter-spacing: 0; text-transform: none; font-size: 0.85rem; }
   .gate__window:hover .gate__seal, .gate__window:focus-visible .gate__seal { scale: 1.08; }
@@ -249,7 +250,7 @@ const gateLabel = hasFilm ? `${tr(ui.intro.play, lang)} — ${tr(ui.intro.label,
     clip-path: inset(-50% 100% -50% 0);
     transition: clip-path 0.7s var(--ease-out);
   }
-  [dir='rtl'] .gate__tabs button::after { clip-path: inset(-50% 0 -50% 100%); }
+  :global([dir='rtl']) .gate__tabs button::after { clip-path: inset(-50% 0 -50% 100%); }
   .gate__tabs button:hover { color: var(--ink); }
   .gate__tabs button[aria-selected='true'] { color: var(--ink); }
   .gate__tabs button[aria-selected='true']::after { clip-path: inset(-50% 0 -50% 0); }
@@ -298,6 +299,8 @@ const gateLabel = hasFilm ? `${tr(ui.intro.play, lang)} — ${tr(ui.intro.label,
   /* closing: the wind takes the screen away first */
   .gust:global(.is-out) .gust__stage { animation: blow-out 0.3s cubic-bezier(0.7, 0, 0.84, 0) both; }
   @keyframes blow-out { from { opacity: 1; } to { opacity: 0; scale: 1.08; rotate: 5deg; filter: blur(12px); } }
+  /* with the motion switch off nothing is blown in or out: the stage is there, then it is not */
+  :global(.motion-off) .gust:global(.is-still), :global(.motion-off) .gust:is(:global(.is-in), :global(.is-out)) .gust__stage { animation: none; }
 
   .gust__screen {
     position: relative;

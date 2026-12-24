@@ -2,7 +2,7 @@
 // Editorial ink portrait: the photo lives inside the moon gate itself — a round window framed by
 // the painted ensō, with the same ink landscape behind (the supplied photo is a cutout, so the
 // peaks and mist sit behind the shoulders). Ink-wash duotone; the colour original warms in on
-// hover. The window opens like an iris when it arrives. Decorative layers are aria-hidden.
+// hover; the ring is painted round it as it arrives. Decorative layers are aria-hidden.
 import Brush from './Brush.astro';
 import { asset, tr, type Locale } from '../i18n/config';
 import { ui } from '../i18n/ui';
@@ -55,10 +55,4 @@ const { lang } = Astro.props;
   .portrait__color { opacity: 0; }
   .portrait:hover .portrait__color { opacity: 0.92; }
   .portrait:hover .portrait__ink, .portrait:hover .portrait__color { scale: 1.02; }
-
-  /* iris: the window opens from the centre when the portrait arrives */
-  .js .portrait__disc { clip-path: circle(0% at 50% 50%); }
-  .js .portrait.is-in .portrait__disc { clip-path: circle(50% at 50% 50%); transition: clip-path 1.6s cubic-bezier(0.7, 0, 0.2, 1) 0.25s; }
-
-  @media (prefers-reduced-motion: reduce) { .js .portrait__disc { clip-path: none; } }
 </style>

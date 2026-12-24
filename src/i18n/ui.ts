@@ -20,6 +20,7 @@ export const ui = {
   },
   hero: {
     scroll: { en: 'Scroll', fr: 'Défiler', ar: 'مرّر' },
+    part: { en: 'Press and hold to part the ink', fr: 'Maintenez appuyé pour écarter l’encre', ar: 'اضغط مطوّلًا لإزاحة الحبر' },
     based: { en: 'Based in Tunisia', fr: 'Basé en Tunisie', ar: 'مقيم في تونس' },
     selected: { en: 'Selected work', fr: 'Projets choisis', ar: 'أعمال مختارة' },
     enter: { en: 'Enter the orbit', fr: 'Entrer dans l’orbite', ar: 'ادخل المدار' },

@@ -137,6 +137,10 @@ npm run art                            # repaint the landscape (seeded, determin
 node scripts/art/ink-marks.mjs         # brush marks for buttons / links / arrows, the page-change sweep, the paper grain and the name seal (public/ink)
 node scripts/art/road-marks.mjs        # the Path chapter's pavilion, rocks, pine and travellers (public/art/road-*.png)
 node scripts/art/screen.mjs            # the pine on gold leaf painted across the folding screen (public/art/screen.webp)
+node scripts/art/gilt.mjs              # the landscape in gold under the ink of the home page (public/art/gilt.webp)
+node scripts/art/screen-light.mjs      # how each square of the folding screen's gold leaf takes the light (public/art/leaf-*.webp)
+node scripts/art/night.mjs             # the country in gold behind the road of the Path chapter (public/art/night*.webp)
+node scripts/art/gold-ground.mjs       # the powder and the dust the road is made of (public/ink/gold.webp, dust.webp)
 node scripts/art/favicon.mjs           # brushed-ensō favicons
 node scripts/media/encode-films.mjs    # every showcase film as H.264 MP4 (+ 960 px orbit cut, phone version, posters)
 node scripts/media/encode-films.mjs --phone   # only the 960 px phone versions, from the finished films
@@ -145,6 +149,8 @@ node scripts/media/build-media.mjs wickfall echo   # stills of only these projec
 node scripts/og/render.mjs wickfall echo           # social cards of only these projects
 node scripts/qa/films.mjs              # every film must actually play in Chrome
 node scripts/qa/scroll-calm.mjs        # scrolling stays native and position-driven
+node scripts/qa/behaviour.mjs          # everything that once went wrong (with a word: only the checks named so)
+node scripts/qa/dead-css.mjs           # state rules in the CSS that can never apply
 node scripts/qa/smooth.mjs /en/        # frame times while scrolling, per chapter (PROFILE=<dir> twice: first visit, then returning)
 npm run media:certs                    # certificate WebPs from assets-source/certificates
 npm run media:cv                       # the public CV (no phone number) from ../CV - English.pdf

@@ -1,7 +1,7 @@
 ---
 import IntroFilm from '../components/IntroFilm.astro';
 import Brush from '../components/Brush.astro';
-import { tr, type Locale } from '../i18n/config';
+import { asset, tr, type Locale } from '../i18n/config';
 import { ui } from '../i18n/ui';
 import { profile } from '../content/profile';
 
@@ -11,11 +11,13 @@ const { lang } = Astro.props;
 
 <section class="hero wrap" aria-labelledby="hero-name" data-tone="dark" data-chapter-name="">
   {/* the page opens on a hanging scroll of the same night as the Path and the last chapter:
-      black silk between two rollers, gold for everything on it, the far country along its foot */}
-  <div class="hero__silk" aria-hidden="true">
+      black silk between two rollers, gold for everything on it. Under the ink of this silk lies a
+      whole country in gold (scripts/art/gilt.mjs): a trace of it shows along the foot, and the
+      visitor's hand parts the ink over the rest (scripts/gilt.ts) */}
+  <div class="hero__silk" aria-hidden="true" data-night>
+    <span class="trace hero__trace"></span>
+    <canvas class="hero__gilt" data-gilt data-picture={asset('art/gilt.webp')} hidden></canvas>
     <span class="hero__rod"></span>
-    <span class="hero__land hero__land--peaks"></span>
-    <span class="hero__land hero__land--rocks"></span>
     <span class="hero__rod hero__rod--foot"></span>
   </div>
   <div class="hero__text">
@@ -47,6 +49,7 @@ const { lang } = Astro.props;
     <span>{tr(ui.hero.scroll, lang)}</span>
     <i></i>
   </a>
+  <button class="hero__part label" type="button" data-gilt-part hidden>{tr(ui.hero.part, lang)} <i aria-hidden="true"></i></button>
 </section>
 
 <style>
@@ -70,10 +73,11 @@ const { lang } = Astro.props;
     padding-block: clamp(5.5rem, 11vh, 8.5rem) 6.4rem;
     /* (--end: the room the page leaves at its far edge — on wide screens, for the chapter scroll
        that hangs there: see .wrap in global.css. The silk stops short of it, as every chapter does) */
-    --end: var(--gutter);
+    --end: var(--far);
     --over: calc(var(--gutter) * 0.6); /* how far past the text the silk reaches on that side */
     padding-inline: calc(var(--gutter) + clamp(0.6rem, 2.4vw, 3rem)) calc(var(--end) + clamp(0.6rem, 2.4vw, 3rem));
     color: var(--ink);
+    touch-action: pan-y pinch-zoom; /* a finger drawn sideways parts the ink; up and down it scrolls */
     overflow-x: clip; /* the rollers stand proud of the silk: on a phone, not past the screen's edge */
   }
   .hero__silk {
@@ -101,10 +105,10 @@ const { lang } = Astro.props;
     mask: url('/ink/roller.png') center / 100% 100% no-repeat;
   }
   .hero__rod--foot { inset-block-start: auto; inset-block-end: -0.55rem; block-size: 1.1rem; inset-inline: -0.9rem; }
-  /* the far country, in the gold of the road (scripts/art/road-marks.mjs), faint along the foot */
-  .hero__land { position: absolute; inset-block-end: 9px; background: center bottom / contain no-repeat; opacity: 0.2; }
-  .hero__land--peaks { inset-inline-start: 46%; inline-size: clamp(6rem, 10vw, 10rem); aspect-ratio: 400 / 424; background-image: url('/art/road-peaks.png'); }
-  .hero__land--rocks { inset-inline-end: 3%; inline-size: clamp(5rem, 8vw, 8.5rem); aspect-ratio: 400 / 424; background-image: url('/art/road-rocks.png'); }
+  /* the country under the ink, inside the mounting: its trace (.trace, global.css), and over it the
+     canvas on which the ink parts */
+  .hero__gilt, .hero__trace { position: absolute; inset: 9px; }
+  .hero__gilt { inline-size: calc(100% - 18px); block-size: calc(100% - 18px); }
   .hero__text { position: relative; display: grid; gap: 1.7rem; justify-items: start; }
   /* on the dark silk the buttons are strokes of gold, lettered in ink */
   .hero :global(.btn) { --btn-ink: var(--gold); color: #1a150d; }
@@ -130,27 +134,60 @@ const { lang } = Astro.props;
   .hero__loc { margin-block-start: 0.2rem; }
 
   .hero__scroll {
+    /* in the hollow between two hills, beside the road */
     position: absolute;
     inset-block-end: 1.6rem;
-    inset-inline-start: 50%;
+    inset-inline-start: 43%;
     translate: -50% 0;
     display: grid;
     justify-items: center;
     gap: 0.5rem;
   }
-  [dir='rtl'] .hero__scroll { translate: 50% 0; }
+  :global([dir='rtl']) .hero__scroll { translate: 50% 0; }
   .hero__scroll i { position: relative; inline-size: 1.5px; block-size: 2.6rem; background: var(--line-strong); overflow: hidden; border-radius: 2px; }
   .hero__scroll i::after { content: ''; position: absolute; inset-inline: 0; block-size: 45%; background: var(--ink); animation: drip 2.4s var(--ease-in-out) infinite; }
   @keyframes drip { from { transform: translateY(-100%); } to { transform: translateY(240%); } }
 
+  /* how to see all of it: in the corner, in the voice of the other labels */
+  .hero__part {
+    position: absolute;
+    inset-block-end: 2.5rem;
+    inset-inline-end: calc(var(--end) - var(--over) + 1.6rem);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.5rem;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+    user-select: none;
+    -webkit-touch-callout: none;
+    transition: color var(--dur-1);
+    animation: part-in 1.2s 2.6s var(--ease-out) backwards;
+  }
+  .hero__part[hidden] { display: none; }
+  @keyframes part-in { from { opacity: 0; } }
+  .hero__part:hover, .hero__part:focus-visible { color: var(--gold); }
+  .hero__part i {
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    background: var(--gold);
+    -webkit-mask: url('/ink/ring.png') center / contain no-repeat;
+    mask: url('/ink/ring.png') center / contain no-repeat;
+    transition: scale 1.6s var(--ease-out);
+  }
+  .hero__part:active i { scale: 1.45; }
+
   @media (min-width: 1100px) and (min-height: 620px) {
     /* (beside the chapter scroll the silk reaches only a little past the text) */
-    .hero { --end: max(var(--gutter), calc(var(--rod-w) + 2.2rem - (100vw - var(--max)) / 2)); --over: 0.5rem; }
+    .hero { --over: 0.5rem; }
   }
   @media (max-width: 960px) {
-    .hero { grid-template-columns: 1fr; padding-block: 6rem 4.4rem; min-block-size: auto; }
+    .hero { grid-template-columns: 1fr; padding-block: 6rem 5.8rem; min-block-size: auto; }
     .hero__gate { order: 2; }
     .hero__last > span { padding-inline-start: 0.35em; }
     .hero__scroll { display: none; }
+    .hero__part { inset-inline: 0; inset-block-end: 2.2rem; justify-content: center; margin-inline: auto; inline-size: fit-content; }
   }
 </style>

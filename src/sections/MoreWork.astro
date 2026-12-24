@@ -2,11 +2,12 @@
 // "More on GitHub" as a folding screen: six leaves of gold leaf standing in a zigzag, an old pine
 // painted across all of them (scripts/art/screen.mjs), and on every leaf a cloud of brighter gold
 // with writing on it, in ink: the first carries the title, each of the others one repository.
-// It arrives folded and opens out.
+// It arrives folded and opens out; then a light passes over the gold, and stays with the pointer.
 // Only `transform` moves. A leaf is sheared to stand in the zigzag (alternately, about the hinge
 // it shares with its neighbour) and its writing is sheared back, so it stays level.
 // Six leaves in a row need room: a narrower page gets a pair of three-leaf screens (the second
 // with the picture reversed, as pairs of screens are painted), a phone a column of single leaves.
+import Gleam from '../components/Gleam.astro';
 import Shot from '../components/Shot.astro';
 import { tr, type Locale } from '../i18n/config';
 import { ui } from '../i18n/ui';
@@ -20,9 +21,9 @@ const leaf = (i: number) => `--i:${i}; --j:${i % 3}; --s6:${i % 2 ? -1 : 1}; --s
 ---
 
 <section id="more" class="section wrap more" aria-labelledby="more-title" data-tone="light" data-chapter-name="GitHub">
-  <div class="byobu" data-reveal-brush>
+  <div class="byobu" data-reveal-brush data-gleams>
     <header class="leaf" style={leaf(0)}>
-      <div class="leaf__paint" aria-hidden="true"></div>
+      <div class="leaf__paint" aria-hidden="true"><Gleam /></div>
       <div class="leaf__face">
         <div class="card card--title">
           <p class="kicker">{tr(ui.more.kicker, lang)}</p>
@@ -34,7 +35,7 @@ const leaf = (i: number) => `--i:${i}; --j:${i % 3}; --s6:${i % 2 ? -1 : 1}; --s
     <ul class="leaves">
       {moreWork.map((w, k) => (
         <li class:list={['leaf', k + 1 > 2 && 'leaf--second']} style={leaf(k + 1)}>
-          <div class="leaf__paint" aria-hidden="true"></div>
+          <div class="leaf__paint" aria-hidden="true"><Gleam /></div>
           <div class="leaf__face">
             {w.image && <div class="card card--pic"><Shot src={w.image} alt="" sizes="16rem" ratio="16 / 10" /></div>}
             <div class="card">

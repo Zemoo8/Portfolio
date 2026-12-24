@@ -21,7 +21,7 @@ export const moreWork: { title: string; body: L; tech: string[]; repo?: string; 
     body: a('A responsive single-page site for a coffee shop in Bizerte — menu, reviews, location. Vanilla HTML, CSS and JavaScript, no build step.', 'Un site one-page responsive pour un café de Bizerte — carte, avis, localisation. HTML, CSS et JavaScript natifs, sans étape de build.', 'موقع متجاوب من صفحة واحدة لمقهى في بنزرت — القائمة والتقييمات والموقع. HTML وCSS وJavaScript دون أدوات بناء.'),
     tech: ['HTML', 'CSS', 'JavaScript'],
     repo: 'https://github.com/Zemoo8/CaffeineWebsite',
-    live: 'https://caffeine-lake.vercel.app',
+    // (no longer online, 2026-12-24: live: 'https://caffeine-lake.vercel.app',)
     image: 'caffeine/hero',
   },
   {
@@ -29,7 +29,7 @@ export const moreWork: { title: string; body: L; tech: string[]; repo?: string; 
     body: a('A marketing site for a bubble-tea shop: animated hero, product showcase, mobile-first layout.', 'Un site vitrine pour un bar à bubble tea : hero animé, mise en avant des produits, mise en page mobile d’abord.', 'موقع تسويقي لمحل شاي الفقاعات: واجهة متحرّكة وعرض للمنتجات وتصميم للجوّال أولًا.'),
     tech: ['React', 'TypeScript', 'TanStack Start', 'Vercel'],
     repo: 'https://github.com/Zemoo8/bubbleberry-bliss',
-    live: 'https://bubbleberry-bliss.vercel.app',
+    // (no longer online, 2026-12-24: live: 'https://bubbleberry-bliss.vercel.app',)
     image: 'bubbleberry/hero',
   },
   {

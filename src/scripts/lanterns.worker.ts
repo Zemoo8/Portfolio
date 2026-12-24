@@ -10,9 +10,12 @@ type Message =
   | { place: { emit: [number, number]; quiet: [number, number, number, number] } }
   | { wind: [number, number] | null }
   | { burst: [number, number] }
-  | { flight: number };
+  | { flight: number }
+  | { moon: [number, number, number] }
+  | { ring: number };
 
-type Lantern = { x: number; y: number; z: number; push: number; phase: number; age: number; tilt: number };
+/** `ring`: a lantern the moon has caught — where on its round it is, and how far out (in moons). */
+type Lantern = { x: number; y: number; z: number; push: number; phase: number; age: number; tilt: number; ring?: { a: number; r: number } };
 
 // (the project is typed for the page, not for workers: just the few things used here)
 const scope = self as unknown as {
@@ -31,6 +34,9 @@ let emit: [number, number] = [0.78, 0.7]; // where they are lit: the pavilion (f
 let quiet: [number, number, number, number] = [0, 0, 0, 0]; // the words: a lantern passing behind them is dimmed
 let wind: [number, number] | null = null; // the pointer
 let waiting = 0; // lanterns of a flight still to be let go
+let moon: [number, number, number] = [0.75, 0.3, 0.1]; // its middle (fractions of the picture) and its radius (of the width)
+let called = 0, round = 0, room = 0; // lanterns still to be sent to the moon; how many circle it; how many may
+const LEAN = -0.3, FLAT = 0.3; // the ring they make is seen from a little above, and leans
 const flock: Lantern[] = [];
 let paper: OffscreenCanvas, light: OffscreenCanvas;
 
@@ -61,9 +67,9 @@ function pictures() {
 }
 
 /** Let one go from a place in the picture (fractions of it); the nearer it is, the larger and faster. */
-function release(x: number, y: number) {
-  if (flock.length > 150) return;
-  flock.push({ x: x * W, y: y * H, z: 0.36 + Math.pow(Math.random(), 1.7) * 0.64, push: 0, phase: Math.random() * 6.283, age: 0, tilt: (Math.random() - 0.5) * 0.28 });
+function release(x: number, y: number, ring?: Lantern['ring']) {
+  if (flock.length > 170) return;
+  flock.push({ ring, x: x * W, y: y * H, z: 0.36 + Math.pow(Math.random(), 1.7) * 0.64, push: 0, phase: Math.random() * 6.283, age: 0, tilt: (Math.random() - 0.5) * 0.28 });
 }
 
 function step(now: number) {
@@ -75,12 +81,24 @@ function step(now: number) {
 
   // one more from the pavilion every little while; a flight goes up a few at a time, all along the foot
   since += dt;
-  if (since > 0.9 && flock.length < 44) { since = 0; release(emit[0] + (Math.random() - 0.5) * 0.08, emit[1] + Math.random() * 0.03); }
+  if (since > 0.9 && flock.length - round < 44) { since = 0; release(emit[0] + (Math.random() - 0.5) * 0.08, emit[1] + Math.random() * 0.03); }
   for (let n = Math.min(waiting, Math.ceil(dt * 30)); n > 0; n--, waiting--) release(0.04 + Math.random() * 0.93, 1.02 + Math.random() * 0.07);
 
+  // …and from round the pavilion those that will circle the moon, spread evenly along the ring
+  for (let n = Math.min(called, Math.ceil(dt * 9)); n > 0; n--, called--, round++) release(emit[0] + (Math.random() - 0.5) * 0.3, emit[1] + Math.random() * 0.12, { a: round * 2.39996, r: 1.28 + Math.random() * 0.62 });
+
+  const R = moon[2] * W, mx = moon[0] * W, my = moon[1] * H;
   for (let i = flock.length - 1; i >= 0; i--) {
     const l = flock[i];
     l.age += dt;
+    if (l.ring) {
+      // always at the one slow pace, the inner ones a little ahead of the outer
+      l.ring.a += dt * 0.22 / l.ring.r;
+      const c = Math.cos(l.ring.a) * l.ring.r * R, s = Math.sin(l.ring.a) * l.ring.r * R * FLAT;
+      const pull = 1 - Math.exp(-dt * 1.5 * Math.min(1, l.age / 5));
+      l.x += (mx + c * Math.cos(LEAN) - s * Math.sin(LEAN) - l.x) * pull;
+      l.y += (my + c * Math.sin(LEAN) + s * Math.cos(LEAN) - l.y) * pull;
+    }
     if (wind) {
       // the pointer is a breath of wind: a lantern near it is eased aside
       const dx = l.x - wind[0] * W, dy = l.y - wind[1] * H, reach = 190 * u;
@@ -89,6 +107,7 @@ function step(now: number) {
     }
     l.push *= 1 - Math.min(1, dt * 0.9);
     l.x += (Math.sin(l.phase + clock * 0.7) * 9 * l.z * u + l.push) * dt;
+    if (l.ring) continue;
     l.y -= (26 + 54 * l.z) * u * dt;
     if (l.y < -70 * u) flock.splice(i, 1);
   }
@@ -99,17 +118,25 @@ function step(now: number) {
   const [qx0, qy0, qx1, qy1] = [quiet[0] * W, quiet[1] * H, quiet[2] * W, quiet[3] * H];
   const seen = (l: Lantern) => {
     const out = Math.max(qx0 - l.x, l.x - qx1, qy0 - l.y, l.y - qy1, 0); // how far outside the words
-    return Math.min(1, l.age / 0.9) * Math.min(1, Math.max(0, l.y / (0.14 * H))) * (0.22 + 0.78 * Math.min(1, out / (70 * u)));
+    let there = Math.min(1, Math.max(0, l.y / (0.14 * H)));
+    if (l.ring) {
+      // on the far half of its round a lantern goes behind the moon
+      const deep = Math.sin(l.ring.a), over = (Math.hypot(l.x - mx, l.y - my) - R) / (12 * u);
+      there = deep < 0 && l.age > 3 ? Math.min(1, Math.max(0, over)) * (1 + deep * 0.35) : 1;
+    }
+    return Math.min(1, l.age / 0.9) * there * (0.22 + 0.78 * Math.min(1, out / (70 * u)));
   };
+  // (nearer on the near half of the ring)
+  const near = (l: Lantern) => (l.ring ? (0.45 + 0.4 * l.z) * (1 + 0.28 * Math.sin(l.ring.a)) : l.z) * u;
   ctx.globalCompositeOperation = 'lighter';
   for (const l of flock) {
-    const s = 170 * l.z * u;
+    const s = 170 * near(l);
     ctx.globalAlpha = seen(l) * 0.5 * (0.9 + 0.1 * Math.sin(clock * 7 + l.phase * 3));
     ctx.drawImage(light, l.x - s / 2, l.y - s * 0.44, s, s);
   }
   ctx.globalCompositeOperation = 'source-over';
   for (const l of flock) {
-    const h = 44 * l.z * u, w = h * 0.75;
+    const h = 44 * near(l), w = h * 0.75;
     const lean = l.tilt + Math.sin(l.phase + clock * 0.7) * 0.07;
     ctx.globalAlpha = seen(l);
     ctx.setTransform(Math.cos(lean), Math.sin(lean), -Math.sin(lean), Math.cos(lean), l.x, l.y);
@@ -136,7 +163,16 @@ scope.onmessage = ({ data }) => {
   } else if ('wind' in data) {
     wind = data.wind;
   } else if ('burst' in data) {
-    for (let n = 0; n < 5; n++) release(data.burst[0] + (Math.random() - 0.5) * 0.05, data.burst[1] + (Math.random() - 0.5) * 0.04);
+    for (let n = 0; n < 5; n++) {
+      // two of the five go up to join the ring, while there is room in it
+      const join = n < 2 && round > 0 && round < room;
+      if (join) round++;
+      release(data.burst[0] + (Math.random() - 0.5) * 0.05, data.burst[1] + (Math.random() - 0.5) * 0.04, join ? { a: Math.random() * 6.283, r: 1.28 + Math.random() * 0.62 } : undefined);
+    }
+  } else if ('moon' in data) {
+    moon = data.moon;
+  } else if ('ring' in data) {
+    called = data.ring; room = data.ring + 16;
   } else if ('flight' in data) {
     waiting += data.flight;
   }

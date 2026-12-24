@@ -1,7 +1,8 @@
 // The light on WICKFALL's stage (components/CandleStage.astro). Position-driven and calm: the
 // light eases toward the pointer (or the last touch), and when nothing is steering it, it rests
 // on the Wickbearer and drifts a little. Holding the pointer down for a moment trims the wick.
-// Nothing runs while the stage is off screen; with reduced motion nothing runs at all.
+// Nothing runs while the stage is off screen. With reduced motion or the motion switch off the light
+// stands still and wide, so the whole scene can be read, and the pointer stays an ordinary pointer.
 import { motionAllowed } from './scroll';
 
 const HOME = { x: 0.5, y: 0.29 }; // where the Wickbearer stands in the film (camera follows him)
@@ -27,7 +28,6 @@ function mount(stage: HTMLElement) {
   let visible = false;
 
   const size = () => { w = stage.clientWidth; h = stage.clientHeight; };
-  new ResizeObserver(size).observe(stage);
   size();
 
   const paint = (t: number, flicker: boolean) => {
@@ -42,12 +42,16 @@ function mount(stage: HTMLElement) {
     stage.style.setProperty('--py', `${(y * h).toFixed(1)}px`);
   };
 
-  if (!motionAllowed()) {
-    // still and wide: the scene is readable without anything moving
-    r = 1.45;
+  /** Still and wide: the scene is readable without anything moving. */
+  const still = () => {
+    cancelAnimationFrame(raf);
+    raf = 0;
+    steering = false;
+    held = 0;
+    x = HOME.x; y = HOME.y; r = 1.45;
+    stage.classList.remove('is-live', 'is-carried');
     paint(0, false);
-    return;
-  }
+  };
 
   const frame = (t: number) => {
     raf = 0;
@@ -66,7 +70,15 @@ function mount(stage: HTMLElement) {
     paint(t, true);
     if (visible && motionAllowed()) raf = requestAnimationFrame(frame);
   };
-  const wake = () => { if (!raf && visible) { last = 0; raf = requestAnimationFrame(frame); } };
+  const wake = () => { if (!raf && visible && motionAllowed()) { last = 0; raf = requestAnimationFrame(frame); } };
+  const sync = () => {
+    if (!motionAllowed()) return still();
+    stage.classList.add('is-live');
+    wake();
+  };
+  new ResizeObserver(() => { size(); if (!motionAllowed()) paint(0, false); }).observe(stage);
+  document.addEventListener('motionchange', sync);
+  sync();
 
   let touched = false; // the light was last placed by a finger
   new IntersectionObserver(([e]) => {
@@ -89,7 +101,7 @@ function mount(stage: HTMLElement) {
   };
   // a mouse steers once it really moves over the stage (not when the page scrolls under it)
   stage.addEventListener('pointermove', (e) => {
-    if (e.pointerType === 'touch' || !aim(e)) return;
+    if (e.pointerType === 'touch' || !motionAllowed() || !aim(e)) return;
     if (!steering) { steering = true; stage.classList.add('is-carried'); wake(); }
   });
   stage.addEventListener('pointerleave', (e) => {
@@ -100,7 +112,7 @@ function mount(stage: HTMLElement) {
   });
   stage.addEventListener('pointerdown', (e) => {
     // a finger carries the light to where it touches and leaves it there
-    if (!aim(e)) return;
+    if (!motionAllowed() || !aim(e)) return;
     steering = true;
     if (e.pointerType === 'touch') touched = true;
     held = performance.now();

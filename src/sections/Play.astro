@@ -17,7 +17,7 @@ const games = projects.filter((p) => p.game);
 ---
 
 <section id="play" class="play wrap" aria-labelledby="play-title" data-tone="dark" data-chapter-name={tr(ui.nav.play, lang)}>
-  <div class="play__silk" aria-hidden="true">
+  <div class="play__silk" aria-hidden="true" data-night>
     <span class="play__rod"></span>
     <span class="play__land play__land--peaks"></span>
     <span class="play__land play__land--rocks"></span>
@@ -76,7 +76,7 @@ const games = projects.filter((p) => p.game);
     margin-block-start: clamp(6rem, 14vh, 10rem);
     padding-block: clamp(4.5rem, 10vh, 7rem) clamp(5rem, 11vh, 8rem);
     /* (--end: the room left at the far edge for the chapter scroll; see .wrap in global.css) */
-    --end: var(--gutter);
+    --end: var(--far);
     --over: calc(var(--gutter) * 0.6);
     padding-inline: calc(var(--gutter) + clamp(0.6rem, 2.4vw, 3rem)) calc(var(--end) + clamp(0.6rem, 2.4vw, 3rem));
     color: var(--ink);
@@ -149,7 +149,7 @@ const games = projects.filter((p) => p.game);
   .play :global(.btn--ghost:hover), .play :global(.btn--ghost:focus-visible) { color: var(--gold); }
 
   @media (min-width: 1100px) and (min-height: 620px) {
-    .play { --end: max(var(--gutter), calc(var(--rod-w) + 2.2rem - (100vw - var(--max)) / 2)); --over: 0.5rem; }
+    .play { --over: 0.5rem; }
   }
   @media (max-width: 900px) {
     .act, .act--flip { grid-template-columns: 1fr; gap: 1.6rem; }

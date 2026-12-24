@@ -44,6 +44,7 @@ const phone = (n: string) => ({ n, src: asset(`art/build-${n}-1000.webp`) });
   const paint = () =>
     document.querySelectorAll<HTMLImageElement>('.world img[data-src]').forEach((i) => {
       if (getComputedStyle(i).display === 'none') return;
+      i.onerror = () => { i.style.visibility = 'hidden'; }; // (nor when it could not be fetched)
       if (i.dataset.srcset) i.srcset = i.dataset.srcset;
       i.src = i.dataset.src!;
       i.removeAttribute('data-src');
@@ -72,6 +73,8 @@ const phone = (n: string) => ({ n, src: asset(`art/build-${n}-1000.webp`) });
     object-fit: cover;
     object-position: 50% 100%;
   }
+  /* (a stage whose picture has not been asked for yet: nothing, not the browser's torn-picture sign) */
+  .world img:not([src]) { visibility: hidden; }
   .build { will-change: translate, opacity; transform-origin: 50% 100%; }
 
   /* mist banks at the foot of the mountains, breathing sideways */

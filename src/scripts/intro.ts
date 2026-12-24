@@ -94,7 +94,7 @@ export function initIntro(root: HTMLElement) {
     ccText.hidden = true;
     if (f.poster) video.poster = `${base}/intro-${lang}-poster.webp`;
     else video.removeAttribute('poster');
-    video.preload = 'metadata';
+    video.preload = dialog.open ? 'metadata' : 'none'; // nothing of the film is fetched before it is asked for
     video.load();
     hasFilm = true;
     placeholders.forEach((el) => (el.hidden = true));
@@ -105,23 +105,27 @@ export function initIntro(root: HTMLElement) {
 
   soundBtn.addEventListener('click', () => {
     setSound(video.muted);
-    if (!video.muted) { video.currentTime = 0; video.play(); }
+    if (!video.muted) { video.currentTime = 0; video.play().catch(() => {}); }
   });
   ccBtn.addEventListener('click', () => {
     captionsOn = !captionsOn;
     ccBtn.setAttribute('aria-pressed', String(captionsOn));
     renderCaption();
   });
-  root.querySelector('[data-intro-replay]')!.addEventListener('click', () => { video.currentTime = 0; video.play(); });
+  root.querySelector('[data-intro-replay]')!.addEventListener('click', () => { video.currentTime = 0; video.play().catch(() => {}); });
 
-  // Arrow keys move between tabs, mirrored in RTL.
-  tabs.forEach((t, i) => {
+  // Arrow keys move between the tabs of one row (there are two: under the gate and on the stage),
+  // mirrored in RTL.
+  tabs.forEach((t) => {
+    const row = tabs.filter((x) => x.parentElement === t.parentElement);
+    const i = row.indexOf(t);
     t.addEventListener('click', () => load(t.dataset.introTab as Lang));
     t.addEventListener('keydown', (e) => {
       const rtl = document.dir === 'rtl';
       const step = e.key === 'ArrowRight' ? (rtl ? -1 : 1) : e.key === 'ArrowLeft' ? (rtl ? 1 : -1) : 0;
       if (!step) return;
-      const next = tabs[(i + step + tabs.length) % tabs.length];
+      e.preventDefault();
+      const next = row[(i + step + row.length) % row.length];
       next.focus();
       next.click();
     });

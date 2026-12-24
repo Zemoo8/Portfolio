@@ -2,7 +2,25 @@
 
 Environment: Windows 11, Node 24, Astro 7.3.5 static build served by `astro preview`; Chromium via Playwright 1.61 (headless; GPU via ANGLE/D3D11 for WebGL); Lighthouse 12 (mobile, simulated throttling).
 
-## Round 7 — 2026-10-11: a folding screen, a handscroll, a night at the road's end (latest)
+## Round 8 — 2026-12-24: gold under the ink, and everything that could go wrong (latest)
+
+One new thing to discover (DESIGN_SYSTEM → "Gold under the ink") and a search for faults: motion switched off, reduced motion, keyboard, phone, Arabic, every window width, paper, no JavaScript, a graphics card that lets go. Each fault found is now a check in `scripts/qa/behaviour.mjs`; of its first 43 checks the site as it was passed 11.
+
+| Area | Result |
+|---|---|
+| Behaviour | `behaviour.mjs`: 64 checks, all pass |
+| Smoothness, the finished build | Late frames (> 20 ms) at a quick pace, three alternating runs against the version before this round, both served locally while another program held half the processor: About 16 % (before 7 %), Path 2 % (0), Credentials 12 % (1), Capabilities 21 % (10), folding screen 13 % (4), Contact 10 % (4). A first version with CSS masks and an SVG pattern gave 41 % on the screen and 20 to 31 % in Contact |
+| The ending in Arabic | The riders stood beside the road, not on it (also in the version before): the scene was mirrored twice, the road once. Fixed |
+| Room beside the chapter scroll | In windows 1100 to 1480 wide the page stopped short of it (204 px at 1100, 114 px at 1280, 71 px at 1366): a margin that does not exist there was subtracted. Now 14 px from 1100 to 1536, in three languages |
+| Printing | About, More, most of Path and Contact came out empty; now every chapter is printed, all 20 certificates included |
+| First seconds | Jumping down the page before the painted world had loaded showed the browser's torn-picture sign in a corner; now nothing until the painting is there |
+| Links | 6 addresses led nowhere (see CONTENT_VERIFICATION → "Links taken off the pages"); now 48 external and 173 internal, none broken |
+| Scrolling, first visit | Late frames (> 20 ms), before → now: 9.3 % → 6.7 % at a reading pace (worst 479 → 367 ms), 5.2 % → 1.6 % hurried (worst 108 → 50 ms) |
+| The opening | In the first seven seconds, while the gold shows, late frames (> 25 ms) go from 4.0 % to 7.1 %; under a moving pointer afterwards 0.4 % |
+| Safari's engine | WebKit 26.5 (Playwright): no errors, the trace as in Chrome. That build has no OffscreenCanvas, so the moving silk itself has not been seen in Safari |
+| Regression checks | type check 0 errors · axe 0 violations on 9 pages · keyboard 21 / 21 · no unused state rules |
+
+## Round 7 — 2026-10-11: a folding screen, a handscroll, a night at the road's end
 
 Three more chapters laid out again, for Ahmed to choose from. (A fourth experiment — the road painted by a brush as the page scrolls — was built, measured and withdrawn at his word; it is in the branch's history.)
 
@@ -121,7 +139,7 @@ Fixed in this round: films (H.264 only, re-encoded, new AI Eyes and Cheezy films
 - **Sandy AI Lab** is shown without a live AI answer: the project's Groq key is expired.
 - **Books Price Intelligence** and **Radar Interceptor**: the filmed versions aren't fully pushed to GitHub (Flask + React Books; IMM code in its `aegis` package). The case studies say so.
 - **Intro films**: not yet recorded — the painted moon gate stands in until `intro-<lang>.mp4` files are added.
-- **Cross-browser**: automated runs used Chromium. The code relies only on progressive extras (View Transitions, `:has()`, WebGL with a CSS fallback), but a manual pass on Safari iOS and Firefox is recommended.
+- **Cross-browser**: automated runs used Chromium, and WebKit for a look at the main pages (round 8); Firefox has not been run. The code relies only on progressive extras (View Transitions, `:has()`, WebGL with a CSS fallback), but a manual pass on Safari iOS and Firefox is recommended.
 - **Real devices**: mobile checks were emulated (touch + mobile viewport).
 - **Firefox**: CSS scroll-driven animations are not enabled there yet, so the landscape depth and the header's reading stroke stay still (the mist veil has a small position-based fallback). Everything else works.
 - **Translations**: FR/AR copy should be proof-read by Ahmed.
@@ -133,6 +151,8 @@ Fixed in this round: films (H.264 only, re-encoded, new AI Eyes and Cheezy films
 npm run build && npm run preview          # terminal 1
 npm run check
 npm run qa:a11y; npm run qa:keys; npm run qa:links
+PART=1/2 node scripts/qa/behaviour.mjs & PART=2/2 node scripts/qa/behaviour.mjs; wait   # what once went wrong
+node scripts/qa/dead-css.mjs              # state rules that can never apply
 MSYS_NO_PATHCONV=1 npm run qa:shots -- /en/ home 360x800 390x844 768x1024 1024x768 1440x900 1920x1080
 npx lighthouse http://localhost:4321/en/ --only-categories=performance,accessibility,best-practices,seo
 ```

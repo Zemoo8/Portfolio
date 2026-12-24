@@ -14,12 +14,13 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 /**
  * Wrap each rendered line of the given headings in a mask so it can rise into place.
  * Batched: one write pass, one layout read, one write pass — no per-heading reflows.
+ * Called again when the page changes width: the lines are measured afresh (a heading that has
+ * already risen simply stands there, re-broken).
  */
-function splitLines(els: HTMLElement[]) {
-  const todo = els.filter((el) => !el.dataset.split);
+function splitLines(todo: HTMLElement[]) {
   // 1) write: every word becomes an inline span
   const words = todo.map((el) => {
-    const text = (el.textContent ?? '').trim();
+    const text = el.getAttribute('aria-label') ?? (el.textContent ?? '').trim();
     el.setAttribute('aria-label', text);
     el.textContent = '';
     return text.split(/\s+/).map((w, i, all) => {
@@ -50,7 +51,6 @@ function splitLines(els: HTMLElement[]) {
       mask.appendChild(inner);
       el.appendChild(mask);
     });
-    el.dataset.split = '1';
   });
 }
 
@@ -70,8 +70,22 @@ function initMotionSwitch() {
   );
 }
 
+/** On paper, or saved as a PDF: every chapter as it stands at rest (global.css, "On paper"). */
+function initPaper() {
+  const root = document.documentElement;
+  let still = false;
+  addEventListener('beforeprint', () => {
+    still = root.classList.contains('motion-off');
+    root.classList.add('on-paper', 'motion-off');
+    document.querySelectorAll('[data-reveal], [data-lines], [data-reveal-brush], [data-unroll], [data-onload]').forEach((el) => el.classList.add('is-in'));
+  });
+  // (the screen goes on as it was)
+  addEventListener('afterprint', () => { root.classList.remove('on-paper'); if (!still) root.classList.remove('motion-off'); });
+}
+
 export function initMotion() {
   initMotionSwitch();
+  initPaper();
 
   document.fonts.ready.then(() =>
     requestAnimationFrame(() => {
@@ -86,7 +100,16 @@ export function initMotion() {
   // Latin headings rise line by line; Arabic headings fade in whole (no re-measuring of
   // connected script, and no forced reflows on long RTL lines).
   if (!reduced && document.documentElement.lang !== 'ar') {
-    document.fonts.ready.then(() => requestAnimationFrame(() => splitLines([...document.querySelectorAll<HTMLElement>('[data-lines]')])));
+    const headings = [...document.querySelectorAll<HTMLElement>('[data-lines]')];
+    document.fonts.ready.then(() => requestAnimationFrame(() => {
+      splitLines(headings);
+      let width = innerWidth, wait = 0;
+      addEventListener('resize', () => {
+        if (innerWidth === width) return; // (a phone's address bar coming and going)
+        clearTimeout(wait);
+        wait = window.setTimeout(() => { width = innerWidth; splitLines(headings); }, 160);
+      });
+    }));
   }
 
   // Clipped elements (unrolling scrolls) have no visible area, so Chrome never reports them as
@@ -102,12 +125,17 @@ export function initMotion() {
     },
     { rootMargin: '0px 0px -10% 0px', threshold: 0.01 },
   );
-  document.querySelectorAll('[data-reveal], [data-lines], [data-reveal-brush]').forEach((el) => io.observe(el));
-  document.querySelectorAll('[data-unroll]').forEach((el) => {
-    const parent = el.parentElement ?? el;
-    proxy.set(parent, el);
-    io.observe(parent);
-  });
+  const watch = () => {
+    document.querySelectorAll('[data-reveal], [data-lines], [data-reveal-brush]').forEach((el) => io.observe(el));
+    document.querySelectorAll('[data-unroll]').forEach((el) => {
+      const parent = el.parentElement ?? el;
+      proxy.set(parent, el);
+      io.observe(parent);
+    });
+  };
+  // (arriving under the brush: with the title, as the ink leaves the page)
+  if (swept()) setTimeout(watch, 430);
+  else watch();
 
   initScroll();
 }

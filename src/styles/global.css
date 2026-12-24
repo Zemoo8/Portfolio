@@ -160,11 +160,14 @@ ul, ol { padding: 0; list-style: none; }
 }
 /* on wide screens the chapter scroll hangs at the edge (Nav): the page leaves room beside it.
    Its width fits the longest chapter name in each language. */
-:root { --rod-w: 7rem; }
+:root { --rod-w: 7rem; --far: var(--gutter); }
 :root:lang(fr) { --rod-w: 8rem; }
 :root:lang(ar) { --rod-w: 5.9rem; }
 @media (min-width: 1100px) and (min-height: 620px) {
-  .wrap { padding-inline-end: max(var(--gutter), calc(var(--rod-w) + 2.2rem - (100vw - var(--max)) / 2)); }
+  /* (--far: the room at that edge. In a window wider than the page, the margin beside the page is part
+     of it; a narrower window has no such margin) */
+  :root { --far: max(var(--gutter), calc(var(--rod-w) + 2.2rem - max(0px, (100vw - var(--max)) / 2))); }
+  .wrap { padding-inline-end: var(--far); }
 }
 
 .section { padding-block: var(--section) 0; position: relative; }
@@ -349,6 +352,7 @@ main #about, main #path, main #more { scroll-margin-block-start: calc(-1.5rem - 
 .btn--ghost:hover, .btn--ghost:focus-visible { color: var(--rust); }
 .btn--ghost:hover::before { animation: ink-paint 0.8s var(--ease-out); }
 [dir='rtl'] .btn--ghost:hover::before { animation-name: ink-paint-rtl; }
+.motion-off .btn--ghost.btn--ghost:hover::before { animation: none; }
 
 /* brush glyph button: a painted arrow / cross, no ring */
 .ibtn {
@@ -427,6 +431,8 @@ main #about, main #path, main #more { scroll-margin-block-start: calc(-1.5rem - 
   mask: url('/ink/ring.png') center / contain no-repeat;
 }
 .media:hover .film-toggle, .film-toggle:focus-visible, .reduced .film-toggle, .motion-off .film-toggle { opacity: 1; }
+/* (nothing hovers on a touch screen: there the button is always in sight) */
+@media (hover: none) { .film-toggle { opacity: 0.85; } }
 .film-toggle svg { inline-size: 0.9rem; block-size: 0.9rem; }
 
 .phone {
@@ -448,7 +454,10 @@ main #about, main #path, main #more { scroll-margin-block-start: calc(-1.5rem - 
   transition: opacity var(--dur-3) var(--ease-out), transform var(--dur-3) var(--ease-out);
   transition-delay: calc(var(--i, 0) * 70ms);
 }
-.js .line-mask { display: block; overflow: hidden; padding-block-end: 0.12em; margin-block-end: -0.12em; }
+/* (the mask reaches past the line on every side, without taking any room: a tall Arabic hamza, the
+   dots under a last letter, the tail of a g and an italic's overhang all lie outside the line itself) */
+[data-lines] { text-wrap: balance; } /* no single word left on the last line of a heading */
+.js .line-mask { display: block; clip-path: inset(-0.34em -0.16em); }
 .js .line-mask > span { display: block; transform: translateY(110%); }
 .js .is-in .line-mask > span, .js .line-mask.is-in > span {
   transform: none;
@@ -489,7 +498,9 @@ main #about, main #path, main #more { scroll-margin-block-start: calc(-1.5rem - 
   to { translate: 0 calc(var(--parallax, 6) * -1%); }
 }
 
-/* User-controlled motion switch (nav) — pauses every ambient animation */
+/* User-controlled motion switch (nav) — pauses every ambient animation.
+   An element that arrives by an animation must be given `animation: none` as well, beside that
+   animation: paused, it would stop at its first frame, and that is the hidden one. */
 .motion-off *, .motion-off *::before, .motion-off *::after { animation-play-state: paused !important; }
 .motion-off [data-parallax] { animation: none; }
 
@@ -503,7 +514,24 @@ main #about, main #path, main #more { scroll-margin-block-start: calc(-1.5rem - 
 /* Living ink (scripts/ink.ts): the fluid is drawn on this canvas and multiplied onto the page, so
    it darkens what lies beneath as ink does — above the content, under the navigation. Hidden
    (no layer at all) whenever there is no ink on the paper. */
-.ink { position: fixed; inset: 0; z-index: 45; inline-size: 100%; block-size: 100%; pointer-events: none; mix-blend-mode: multiply; }
+/* The country in gold that lies under the ink of the page's night silks (scripts/art/gilt.mjs), as a
+   faint trace along the foot: it stands on the lower edge and covers the silk, fainter behind the
+   words. The same picture, laid out in the same way, is what the pointer uncovers on the home page
+   (scripts/gilt.ts). A browser that cannot read a mask by its light shows plain silk. */
+.trace { position: absolute; display: none; opacity: 0.2; pointer-events: none; }
+@supports (mask-mode: luminance) {
+  .trace {
+    display: block;
+    /* (the fading is in the gold, not in a second mask: Safari shows nothing at all when a mask read
+       by its light is crossed with another) */
+    background: radial-gradient(110% var(--trace-top, 60%) at 78% 100%, #f0d7a1, rgb(240 215 161 / 0.85) 35%, rgb(240 215 161 / 0.36) 70%, rgb(240 215 161 / 0));
+    mask: url('/art/gilt.webp') 47.4% 100% / cover no-repeat;
+    mask-mode: luminance;
+  }
+  [dir='rtl'] .trace { scale: -1 1; }
+}
+
+.ink { position: fixed; inset: 0; z-index: 45; inline-size: 100%; block-size: 100%; pointer-events: none; }
 
 /* Native cross-document transitions where supported.
    A page is changed by one stroke of a loaded brush: it sweeps across the screen, the old page is
@@ -575,4 +603,18 @@ main #about, main #path, main #more { scroll-margin-block-start: calc(-1.5rem - 
     align-items: center;
     min-block-size: 2.75rem;
   }
+}
+
+/* ==========================================================================
+   On paper, or saved as a PDF
+   Nothing moves, and nothing waits to be scrolled to: before the page is printed, motion.ts marks
+   every part of it as seen (.on-paper). What belongs to the screen stays there: the chapter scroll,
+   the ink and the painted country behind the page.
+   ========================================================================== */
+@media print {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .rod, .edge, .slip, .ink, .world, .hero__gilt, .hero__part { display: none !important; }
+  :root { --far: var(--gutter); }
+  h2, h3 { break-after: avoid; }
+  h2, h3, figure, .orbit__card, .sheet { break-inside: avoid; }
 }

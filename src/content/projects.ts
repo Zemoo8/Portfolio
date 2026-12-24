@@ -99,7 +99,8 @@ export const projects: Project[] = [
     ],
     metric: { value: '6', label: a('assistive modes, one gesture to start', 'modes d’assistance, un seul geste pour démarrer', 'أوضاع مساعدة، وإيماءة واحدة للبدء') },
     links: [
-      { label: 'live', href: 'https://aieyes-dashboard.vercel.app', text: 'aieyes-dashboard.vercel.app' },
+      // (the dashboard is no longer online, 2026-12-24; back on Vercel, its link goes here:
+      //  { label: 'live', href: 'https://aieyes-dashboard.vercel.app', text: 'aieyes-dashboard.vercel.app' },)
       { label: 'source', href: 'https://github.com/Zemoo8/AIEyes', text: 'Zemoo8/AIEyes' },
       { label: 'source', href: 'https://github.com/Zemoo8/AI-Eyes-dashboard', text: 'Zemoo8/AI-Eyes-dashboard' },
       { label: 'source', href: 'https://github.com/Zemoo8/aieyes-backend', text: 'Zemoo8/aieyes-backend' },
@@ -418,10 +419,11 @@ export const projects: Project[] = [
         'نحو 16,700 سطر من C# للعبة، إضافةً إلى أدوات محرّر تبني المشاهد والقوالب. حفظ مشفّر مع نسخة احتياطية؛ بالإنجليزية والفرنسية؛ بلوحة المفاتيح والفأرة أو بذراع التحكم.'),
     ],
     metric: { value: '77', label: a('unit tests — and a bot that clears all six regions', 'tests unitaires — et un bot qui termine les six régions', 'اختبار وحدة — وروبوت يُنهي المناطق الستّ') },
-    links: [
-      { label: 'download', href: 'https://github.com/Zemoo8/Wickfall/releases/tag/v1.0', text: 'WICKFALL v1.0 · Windows' },
-      { label: 'source', href: 'https://github.com/Zemoo8/Wickfall', text: 'Zemoo8/Wickfall' },
-    ],
+    // (the repository is private since 2026-12-07: for a visitor both addresses lead nowhere. When it is
+    //  public again they go back in:
+    //  { label: 'download', href: 'https://github.com/Zemoo8/Wickfall/releases/tag/v1.0', text: 'WICKFALL v1.0 · Windows' },
+    //  { label: 'source', href: 'https://github.com/Zemoo8/Wickfall', text: 'Zemoo8/Wickfall' },)
+    links: [],
     film: {
       desktop: 'wickfall/film',
       credit: a('Presentation film, recorded in the game while its test bot plays', 'Film de présentation, enregistré dans le jeu pendant que son bot de test joue', 'فيلم العرض، مسجَّل داخل اللعبة أثناء لعب روبوت الاختبار'),
@@ -489,7 +491,9 @@ export const projects: Project[] = [
         'البطلة والخلفيات والأصوات والموسيقى من حزم CC0 (Luis Zuno وKenney وSRG774، مذكورة في المستودع)؛ أما البلاطات وخلايا الطاقة والحواجز والحارس والواجهة والشعار فيرسمها سكربت بايثون كُتب للعبة.'),
     ],
     metric: { value: '3', label: a('energy charges — and every exit door needs a dash', 'charges d’énergie — et chaque porte de sortie exige un dash', 'شحنات طاقة — وكل باب خروج يتطلّب اندفاعة') },
-    links: [{ label: 'source', href: 'https://github.com/Zemoo8/Echo-game', text: 'Zemoo8/Echo-game' }],
+    // (private since 2026-12-07, like WICKFALL's; when it is public again:
+    //  { label: 'source', href: 'https://github.com/Zemoo8/Echo-game', text: 'Zemoo8/Echo-game' },)
+    links: [],
     film: {
       desktop: 'echo/film',
       credit: a('From the presentation film, captured in the game (its corner notes are in French)', 'Extrait du film de présentation, capturé dans le jeu', 'من فيلم العرض، ملتقَط داخل اللعبة (ملاحظاته في الزاوية بالفرنسية)'),

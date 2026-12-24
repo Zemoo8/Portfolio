@@ -11,14 +11,16 @@ const { lang } = Astro.props;
 
 <dialog class="lightbox" data-lightbox-dialog aria-labelledby="lightbox-title">
   <div class="lightbox__sheet">
-    <figure class="lightbox__figure">
+    <figure class="lightbox__figure" data-lightbox-figure>
       <img data-lightbox-img alt="" />
     </figure>
     <div class="lightbox__info">
-      <p class="label" data-lightbox-meta></p>
-      <h2 id="lightbox-title" class="lightbox__title" data-lightbox-title></h2>
+      <div class="lightbox__text" aria-live="polite">
+        <p class="label" data-lightbox-meta></p>
+        <h2 id="lightbox-title" class="lightbox__title" data-lightbox-title></h2>
+      </div>
       <a class="btn btn--ghost" data-lightbox-verify href="#credentials" target="_blank" rel="noopener" hidden>{tr(ui.credentials.verify, lang)} <span class="arrow" aria-hidden="true">↗</span></a>
-      <div class="lightbox__nav">
+      <div class="lightbox__nav" data-lightbox-nav>
         <button class="ibtn ibtn--prev" type="button" data-lightbox-prev aria-label={tr(ui.work.prevItem, lang)}></button>
         <span class="label" data-lightbox-count></span>
         <button class="ibtn ibtn--next" type="button" data-lightbox-next aria-label={tr(ui.work.nextItem, lang)}></button>
@@ -41,6 +43,7 @@ const { lang } = Astro.props;
   }
   .lightbox::backdrop { background: rgb(20 19 17 / 0.72); backdrop-filter: blur(6px); }
   .lightbox[open] { animation: lb-in 0.45s var(--ease-out); }
+  :global(.motion-off) .lightbox[open] { animation: none; }
   @keyframes lb-in { from { opacity: 0; transform: translateY(16px) scale(0.98); } }
   .lightbox__sheet {
     position: relative;
@@ -53,21 +56,29 @@ const { lang } = Astro.props;
     box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.6);
   }
   .lightbox__figure { display: grid; place-items: center; background: #fff; border-radius: 8px; box-shadow: 0 0 0 1px var(--line); overflow: hidden; }
-  .lightbox__figure img { max-block-size: 80vh; inline-size: auto; max-inline-size: 100%; object-fit: contain; }
+  /* (sized from the document's proportions, known before it has loaded: nothing jumps when the full
+     picture takes the place of the small one) */
+  .lightbox__figure img { inline-size: min(100%, calc(var(--tall, 80vh) * var(--ratio, 1.414))); block-size: auto; aspect-ratio: var(--ratio, 1.414); object-fit: contain; }
   .lightbox__info { display: grid; align-content: center; gap: 1rem; padding-inline-end: 2.5rem; }
+  .lightbox__text { display: grid; gap: 1rem; }
   .lightbox__title { font-family: var(--font-display); font-size: var(--step-3); font-weight: 600; line-height: 1.05; }
   .lightbox__nav { display: flex; align-items: center; gap: 0.8rem; margin-block-start: 0.6rem; }
+  .lightbox__nav[hidden] { display: none; }
   .lightbox__close { position: absolute; inset-block-start: 0.6rem; inset-inline-end: 0.6rem; }
   @media (max-width: 800px) {
     .lightbox__sheet { grid-template-columns: 1fr; }
     .lightbox__info { padding-inline-end: 0; }
-    .lightbox__figure img { max-block-size: 55vh; }
+    .lightbox__figure { --tall: 55vh; }
   }
 </style>
 
 <script>
+  import { holdPage } from '../scripts/dialogs';
+
   const dialog = document.querySelector<HTMLDialogElement>('[data-lightbox-dialog]');
   if (dialog) {
+    const figure = dialog.querySelector<HTMLElement>('[data-lightbox-figure]')!;
+    const nav = dialog.querySelector<HTMLElement>('[data-lightbox-nav]')!;
     const img = dialog.querySelector<HTMLImageElement>('[data-lightbox-img]')!;
     const title = dialog.querySelector<HTMLElement>('[data-lightbox-title]')!;
     const meta = dialog.querySelector<HTMLElement>('[data-lightbox-meta]')!;
@@ -80,13 +91,24 @@ const { lang } = Astro.props;
     const show = (i: number) => {
       index = (i + list.length) % list.length;
       const el = list[index];
-      img.src = el.dataset.src!;
+      // the small picture already on the page stands in, at full size, until the large one is here
+      const small = el.querySelector('img');
+      const w = small?.naturalWidth || Number(small?.getAttribute('width')), h = small?.naturalHeight || Number(small?.getAttribute('height'));
+      if (w && h) figure.style.setProperty('--ratio', String(w / h));
+      else figure.style.removeProperty('--ratio');
+      const src = el.dataset.src!;
+      if (small?.complete && small.currentSrc) img.src = small.currentSrc;
+      else img.removeAttribute('src');
+      const large = new Image();
+      large.src = src;
+      large.decode().catch(() => {}).then(() => { if (list[index] === el) img.src = src; });
       img.alt = el.dataset.title || '';
       title.textContent = el.dataset.title || '';
       meta.textContent = el.dataset.meta || '';
       verify.hidden = !el.dataset.verify;
       if (el.dataset.verify) verify.href = el.dataset.verify;
       count.textContent = `${index + 1} / ${list.length}`;
+      nav.hidden = list.length < 2;
     };
     document.addEventListener('click', (e) => {
       const t = (e.target as HTMLElement).closest<HTMLElement>('[data-lightbox]');
@@ -98,16 +120,18 @@ const { lang } = Astro.props;
       if (!list.includes(t)) list = [t];
       show(list.indexOf(t));
       dialog.showModal();
+      holdPage(true);
     });
     dialog.querySelector('[data-lightbox-close]')!.addEventListener('click', () => dialog.close());
     dialog.querySelector('[data-lightbox-prev]')!.addEventListener('click', () => show(index - 1));
     dialog.querySelector('[data-lightbox-next]')!.addEventListener('click', () => show(index + 1));
     dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
     dialog.addEventListener('keydown', (e) => {
+      if (list.length < 2) return;
       const rtl = document.dir === 'rtl';
       if (e.key === 'ArrowRight') show(index + (rtl ? -1 : 1));
       if (e.key === 'ArrowLeft') show(index + (rtl ? 1 : -1));
     });
-    dialog.addEventListener('close', () => opener?.focus());
+    dialog.addEventListener('close', () => { holdPage(false); opener?.focus(); });
   }
 </script>

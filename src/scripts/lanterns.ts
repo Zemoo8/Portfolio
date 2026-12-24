@@ -1,8 +1,9 @@
 // The finale: sky lanterns over the night at the road's end. While that picture is on the screen
 // one lantern after another is lit at the pavilion and climbs past the moon; once the night fills
-// the screen a whole flight goes up at once, from all along its foot. The
-// pointer is a breath of wind among them, and a click or a tap anywhere in the night lets a few
-// more go from that spot.
+// the screen a whole flight goes up at once, from all along its foot. As soon as the moon is there
+// to be seen, others go up to it and stay, circling it in a slow leaning ring, before it and behind.
+// The pointer is a breath of wind among them, and a click or a tap anywhere in the night lets a few
+// more go from that spot; some of those join the ring.
 // Drawn in a worker (lanterns.worker.ts) on a canvas laid over the picture, under the words.
 // Never with reduced motion or the motion switch off; browsers that cannot draw in a worker keep
 // the still night.
@@ -11,9 +12,10 @@ import { motionAllowed } from './scroll';
 export function initLanterns(night: HTMLElement) {
   const canvas = night.querySelector<HTMLCanvasElement>('[data-lanterns]');
   const hall = night.querySelector('.dusk__hall');
+  const disc = night.querySelector('.dusk__moon');
   const words = night.querySelector('.dusk__words');
   const end = night.querySelector('[data-lanterns-end]');
-  if (!canvas || !hall || !words || !end || !('transferControlToOffscreen' in canvas) || !('Worker' in window)) return;
+  if (!canvas || !hall || !disc || !words || !end || !('transferControlToOffscreen' in canvas) || !('Worker' in window)) return;
   // motion switched off: nothing is set up until it is switched on again
   if (!motionAllowed()) { document.addEventListener('motionchange', () => initLanterns(night), { once: true }); return; }
 
@@ -38,7 +40,12 @@ export function initLanterns(night: HTMLElement) {
       quiet: [(x0 - box.left) / box.width, (y0 - box.top) / box.height, (x1 - box.left) / box.width, (y1 - box.top) / box.height],
     } });
   };
-  place();
+  /** The moon climbs with the page: said again as it does. */
+  const follow = () => {
+    const b = night.getBoundingClientRect(), m = disc.getBoundingClientRect();
+    worker.postMessage({ moon: [(m.left + m.width / 2 - b.left) / b.width, (m.top + m.height / 2 - b.top) / b.height, m.width / 2 / b.width] });
+  };
+  place(); follow();
   canvas.hidden = false;
   night.classList.add('has-lanterns');
 
@@ -51,10 +58,22 @@ export function initLanterns(night: HTMLElement) {
     flown = true;
     worker.postMessage({ flight: matchMedia('(max-width: 760px)').matches ? 36 : 72 });
   }).observe(end);
+  new IntersectionObserver(([e], watch) => {
+    if (!e.isIntersecting || !motionAllowed()) return;
+    watch.disconnect();
+    follow();
+    worker.postMessage({ ring: matchMedia('(max-width: 760px)').matches ? 22 : 40 });
+  }, { threshold: 0.7 }).observe(disc);
+  let moving = false;
+  addEventListener('scroll', () => {
+    if (!seen || moving) return;
+    moving = true;
+    requestAnimationFrame(() => { moving = false; follow(); });
+  }, { passive: true });
   document.addEventListener('visibilitychange', sync);
   document.addEventListener('motionchange', () => { canvas.hidden = !motionAllowed(); sync(); });
   let resizing = 0;
-  addEventListener('resize', () => { clearTimeout(resizing); resizing = window.setTimeout(place, 200); });
+  addEventListener('resize', () => { clearTimeout(resizing); resizing = window.setTimeout(() => { place(); follow(); }, 200); });
   document.fonts?.ready.then(place);
 
   // the pointer: one report per frame, however many events arrive

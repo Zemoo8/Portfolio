@@ -5,9 +5,11 @@
 // chapter you are in is inked with a brush swash. Each stretch of the line is a CSS scroll-driven
 // animation whose range is the scroll distance of its chapter — measured on load and on resize,
 // nothing runs per frame. The languages sit at the foot of the scroll.
+// At the head of the scroll, where a painter signs, stands the name: it is always home. (It used to
+// float over the page's top corner, and ran into every picture that passed beneath it.)
 // On narrower screens the scroll rolls up into its title slip in the corner (the chapter you are
-// in; it opens the full-screen index) and the ink line runs down the very edge of the screen.
-// The name, top-left, is always home.
+// in; it opens the full-screen index) and the ink line runs down the very edge of the screen. There
+// the name stands at the top of every page but the home page, whose title already says it.
 import { locales, localeMeta, path, asset, tr, type Locale } from '../i18n/config';
 import { ui } from '../i18n/ui';
 import { profile } from '../content/profile';
@@ -16,6 +18,7 @@ import { projects } from '../content/projects';
 interface Props { lang: Locale; route: string }
 const { lang, route } = Astro.props;
 const home = path(lang);
+const onHome = Astro.url.pathname.replace(/index\.html$/, '') === home;
 const chapters = [
   { id: 'work', label: ui.nav.work, preview: 'media/projects/aieyes/ad-film-poster-sm.webp' },
   { id: 'play', label: ui.nav.play, preview: 'media/projects/echo/menu-sm.webp' },
@@ -29,10 +32,11 @@ const within = route.startsWith('work/') ? (projects.find((p) => `work/${p.slug}
 ---
 
 <header class="masthead" data-nav data-within={within}>
-  <a class="masthead__name" href={home} aria-label={tr(ui.nav.home, lang)}>{tr(profile.name, lang)}</a>
+  {!onHome && <a class="masthead__name" href={home} aria-label={tr(ui.nav.home, lang)}>{tr(profile.name, lang)}</a>}
 
   <nav class="rod" aria-label={tr(ui.nav.chapters, lang)}>
     <span class="rod__roller" aria-hidden="true"></span>
+    <a class="rod__name" href={home} aria-label={tr(ui.nav.home, lang)}><span>{tr(profile.firstName, lang)}</span> <em>{tr(profile.lastName, lang)}</em></a>
     <span class="rod__seg" aria-hidden="true" data-seg><i></i></span>
     {chapters.map((c) => (
       <Fragment>
@@ -52,7 +56,7 @@ const within = route.startsWith('work/') ? (projects.find((p) => `work/${p.slug}
     <span class="rod__roller rod__roller--foot" aria-hidden="true"></span>
   </nav>
 
-  <button class="slip" type="button" aria-haspopup="dialog" aria-controls="index" data-index-open>
+  <button class="slip" type="button" aria-haspopup="dialog" aria-controls="index" aria-expanded="false" data-index-open>
     <span class="slip__roller" aria-hidden="true"></span>
     <span class="slip__label" data-chapter-label data-default={tr(ui.nav.index, lang)}>{tr(ui.nav.index, lang)}</span>
   </button>
@@ -61,7 +65,8 @@ const within = route.startsWith('work/') ? (projects.find((p) => `work/${p.slug}
 
 <dialog class="index" id="index" aria-label={tr(ui.nav.index, lang)} data-index>
   <div class="index__inner">
-    <nav class="index__list" aria-label="Primary">
+    <a class="index__home" href={home} data-index-link aria-label={tr(ui.nav.home, lang)}>{tr(profile.name, lang)}</a>
+    <nav class="index__list" aria-label={tr(ui.nav.chapters, lang)}>
       {chapters.map((it) => (
         <a href={`${home}#${it.id}`} data-index-link data-preview={asset(it.preview)}>{tr(it.label, lang)}</a>
       ))}
@@ -83,23 +88,21 @@ const within = route.startsWith('work/') ? (projects.find((p) => `work/${p.slug}
 </dialog>
 
 <style>
-  .masthead__name {
-    position: fixed;
-    z-index: 50;
-    inset-block-start: 1.3rem;
-    inset-inline-start: var(--gutter);
-    font-family: var(--font-display);
-    font-size: 1.3rem;
-    font-weight: 600;
-    letter-spacing: -0.005em;
-    white-space: nowrap;
-    color: var(--ink);
-    transition: color 0.5s var(--ease-out);
-  }
-  :global(html[data-nav-tone='dark']) .masthead__name { color: var(--cloud); }
-
-  @media (max-width: 760px) {
-    .masthead__name { position: absolute; }
+  .masthead__name { display: none; }
+  @media (max-width: 1099.98px), (max-height: 619.98px) {
+    .masthead__name {
+      display: block;
+      position: absolute;
+      z-index: 50;
+      inset-block-start: 1.3rem;
+      inset-inline-start: var(--gutter);
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      font-weight: 600;
+      letter-spacing: -0.005em;
+      white-space: nowrap;
+      color: var(--ink);
+    }
   }
 
   /* ---- the ink line: a dry brush stroke, inked from the top as its stretch is read ---------- */
@@ -112,7 +115,8 @@ const within = route.startsWith('work/') ? (projects.find((p) => `work/${p.slug}
   }
   .rod__seg i { position: absolute; inset: 0; background: var(--ink); transform-origin: 50% 0; scale: 1 0; }
   @supports (animation-timeline: scroll()) {
-    .rod__seg i { animation: rod-fill linear both; }
+    /* (it shows where you are and moves only as you scroll: the motion switch leaves it running) */
+    .rod__seg i { animation: rod-fill linear both; animation-play-state: running !important; }
     /* the timeline in its own, more specific rule — minifiers fold it into the shorthand otherwise */
     .masthead .rod__seg > i { animation-timeline: scroll(root block); }
     .masthead .rod__seg[data-full] > i { animation: none; scale: 1 1; }
@@ -162,8 +166,27 @@ const within = route.startsWith('work/') ? (projects.find((p) => `work/${p.slug}
     .rod__roller--foot { inset-block: auto -0.34rem; inset-inline: -0.55rem; block-size: 0.7rem; }
 
     .rod > .rod__seg { flex: 1 1 0; min-block-size: 0.8rem; inline-size: 5px; margin-block: 0.55rem; }
-    .rod__roller + .rod__seg { margin-block-start: 0.2rem; }
+    .rod__name + .rod__seg { margin-block-start: 0.35rem; }
   }
+
+  /* the signature at the head of the scroll */
+  .rod__name {
+    flex: none;
+    display: grid;
+    justify-items: center;
+    padding: 0.35rem 0.2rem 0.1rem;
+    font-family: var(--font-display);
+    font-size: 1.36rem;
+    font-weight: 600;
+    line-height: 0.92;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    transition: color var(--dur-2);
+  }
+  .rod__name em { font-weight: 500; color: var(--rust); }
+  :lang(ar) .rod__name { font-size: 1.24rem; line-height: 1.42; letter-spacing: 0; }
+  :lang(ar) .rod__name em { font-style: normal; font-weight: 600; }
+  .rod__name:hover { color: var(--rust); }
 
   /* a chapter, written across the scroll; the one you are in sits on a swash of ink */
   .rod__ch {
@@ -196,7 +219,7 @@ const within = route.startsWith('work/') ? (projects.find((p) => `work/${p.slug}
     transition: opacity 0.45s var(--ease-out), -webkit-mask-position 0.9s var(--ease-out), mask-position 0.9s var(--ease-out);
   }
   /* in Arabic the brush travels right to left */
-  [dir='rtl'] .rod__ch::before { scale: -1 1; }
+  :global([dir='rtl']) .rod__ch::before { scale: -1 1; }
   .rod__ch:hover { color: var(--ink); }
   .rod__ch:hover::before { opacity: 0.13; -webkit-mask-position: center, 0 0; mask-position: center, 0 0; }
   .rod__ch[aria-current] { color: var(--paper); font-style: italic; }
@@ -272,6 +295,7 @@ const within = route.startsWith('work/') ? (projects.find((p) => `work/${p.slug}
     color: var(--ink);
   }
   .index[open] { animation: index-in 0.6s var(--ease-out); }
+  :global(.motion-off) .index[open] { animation: none; }
   @keyframes index-in { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
   .index::backdrop { background: transparent; }
   .index__inner {
@@ -296,7 +320,7 @@ const within = route.startsWith('work/') ? (projects.find((p) => `work/${p.slug}
     inline-size: fit-content;
   }
   .index__list a:hover, .index__list a:focus-visible { opacity: 1; translate: 0.08em 0; }
-  [dir='rtl'] .index__list a:hover, [dir='rtl'] .index__list a:focus-visible { translate: -0.08em 0; }
+  :global([dir='rtl']) .index__list a:is(:hover, :focus-visible) { translate: -0.08em 0; }
   .index__list a:nth-child(odd) { font-style: italic; }
   :lang(ar) .index__list a { font-style: normal; font-size: clamp(2.6rem, 1rem + 6vw, 6.5rem); line-height: 1.3; }
   .index__preview { align-self: center; justify-self: center; inline-size: min(100%, 26rem); aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: var(--paper-3); }
@@ -306,6 +330,7 @@ const within = route.startsWith('work/') ? (projects.find((p) => `work/${p.slug}
   .index__langs a { color: var(--muted); }
   .index__langs a[aria-current='true'] { color: var(--ink); font-weight: 600; }
   .index__motion { font-size: 0.85rem; color: var(--muted); text-decoration: underline; text-underline-offset: 0.3em; }
+  .index__home { position: absolute; inset-block-start: 1.3rem; inset-inline-start: var(--gutter); font-family: var(--font-display); font-size: 1.3rem; font-weight: 600; letter-spacing: -0.005em; }
   .index__close { position: absolute; inset-block-start: 1.3rem; inset-inline-end: var(--gutter); font-family: var(--font-display); font-style: italic; font-size: 1.3rem; }
   @media (max-width: 760px) {
     .index__inner { grid-template-columns: 1fr; }
@@ -314,20 +339,28 @@ const within = route.startsWith('work/') ? (projects.find((p) => `work/${p.slug}
 </style>
 
 <script>
+  import { holdPage } from '../scripts/dialogs';
+
   const nav = document.querySelector<HTMLElement>('[data-nav]')!;
   const dialog = document.querySelector<HTMLDialogElement>('[data-index]')!;
   const openBtn = nav.querySelector<HTMLButtonElement>('[data-index-open]')!;
   const label = nav.querySelector<HTMLElement>('[data-chapter-label]')!;
   const img = dialog.querySelector<HTMLImageElement>('[data-index-img]')!;
 
-  openBtn.addEventListener('click', () => { dialog.showModal(); openBtn.setAttribute('aria-expanded', 'true'); });
+  let followed = false; // a chapter was chosen: the reader (and the keyboard) goes on from there
+  openBtn.addEventListener('click', () => { followed = false; dialog.showModal(); holdPage(true); openBtn.setAttribute('aria-expanded', 'true'); });
   dialog.querySelector('[data-index-close]')!.addEventListener('click', () => dialog.close());
-  dialog.addEventListener('close', () => { openBtn.setAttribute('aria-expanded', 'false'); openBtn.focus(); });
+  dialog.addEventListener('close', () => {
+    holdPage(false);
+    openBtn.setAttribute('aria-expanded', 'false');
+    if (!followed) openBtn.focus();
+  });
   dialog.querySelectorAll<HTMLAnchorElement>('[data-index-link]').forEach((a) => {
-    const show = () => { if (img.src !== a.dataset.preview) img.src = a.dataset.preview!; };
+    const show = () => { if (a.dataset.preview && img.getAttribute('src') !== a.dataset.preview) img.src = a.dataset.preview; };
     a.addEventListener('pointerenter', show);
     a.addEventListener('focus', show);
-    a.addEventListener('click', () => dialog.close());
+    // (let go of the page before the browser scrolls it to the chapter)
+    a.addEventListener('click', () => { followed = true; dialog.close(); holdPage(false); });
   });
 
   // ---- where you are ------------------------------------------------------------------------
@@ -338,6 +371,7 @@ const within = route.startsWith('work/') ? (projects.find((p) => `work/${p.slug}
   const within = nav.dataset.within ?? '';
 
   let current = -2;
+  let swap = 0;
   const setCurrent = (i: number) => {
     if (i === current) return;
     current = i;
@@ -348,9 +382,10 @@ const within = route.startsWith('work/') ? (projects.find((p) => `work/${p.slug}
     });
     segs.forEach((s, k) => s.toggleAttribute('data-past', k <= i));
     const text = i >= 0 ? links[i].textContent!.trim() : label.dataset.default!;
-    if (label.textContent === text) return;
+    clearTimeout(swap); // (a word still on its way is no longer true)
+    if (label.textContent === text) { label.classList.remove('is-changing'); return; }
     label.classList.add('is-changing');
-    setTimeout(() => { label.textContent = text; label.classList.remove('is-changing'); }, 220);
+    swap = window.setTimeout(() => { label.textContent = text; label.classList.remove('is-changing'); }, 220);
   };
 
   // Every scene belongs to the last chapter that began before it (the hero to none; the
@@ -363,8 +398,8 @@ const within = route.startsWith('work/') ? (projects.find((p) => `work/${p.slug}
     owner.set(s, last);
   }
   // A chapter becomes the current one as it reaches 30 % of the way down the screen (a jump to it
-  // lands well past that: scroll-margin in global.css). The name's colour follows whatever is
-  // under it, at the very top.
+  // lands well past that: scroll-margin in global.css). The edge line's colour, and the browser's own
+  // frame on a phone, follow whatever is at the very top.
   const READ_LINE = 0.3;
   let atBand: HTMLElement | undefined;
   let atEnd = false;
@@ -381,8 +416,15 @@ const within = route.startsWith('work/') ? (projects.find((p) => `work/${p.slug}
       apply();
     }, { rootMargin: `-${READ_LINE * 100}% 0px -${99 - READ_LINE * 100}% 0px` });
     scenes.forEach((s) => band.observe(s));
+    const frame = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
     const tone = new IntersectionObserver((entries) => {
-      for (const e of entries) if (e.isIntersecting) root.dataset.navTone = (e.target as HTMLElement).dataset.tone!;
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        root.dataset.navTone = (e.target as HTMLElement).dataset.tone!;
+        // (the browser's own frame goes dark only beside the chapter that fills the screen from edge
+        // to edge; every other night hangs on the pale wall)
+        if (frame) frame.content = e.target.matches('[data-storm]') ? '#121110' : '#f5efe1';
+      }
     }, { rootMargin: '-3% 0px -96% 0px' });
     scenes.forEach((s) => tone.observe(s));
     // a last chapter shorter than the screen never reaches the top: the foot of the page counts

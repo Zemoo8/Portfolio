@@ -112,6 +112,19 @@ Ahmed supplied the certificate documents themselves (PDFs + two images) during t
 
 On-screen text inside the films (e.g. figures in the Cheezy film) belongs to those deliverables and is not repeated as a claim in the portfolio's own copy.
 
+## Links taken off the pages (2026-12-24)
+
+Checked on 2026-12-24: for a visitor these addresses answer 404. They are left out of the pages, with a note where each one belongs, and can go back in as soon as they answer.
+
+| Address | Why | Where it belongs |
+|---|---|---|
+| `github.com/Zemoo8/Wickfall` and its release v1.0 | repository private since 2026-12-07 | `src/content/projects.ts`, WICKFALL ("Download for Windows", "Source") |
+| `github.com/Zemoo8/Echo-game` | repository private since 2026-12-07 | `src/content/projects.ts`, ECHO ("Source") |
+| `aieyes-dashboard.vercel.app` | no longer on Vercel | `src/content/projects.ts`, AI Eyes ("Live") |
+| `caffeine-lake.vercel.app`, `bubbleberry-bliss.vercel.app` | no longer on Vercel | `src/content/more-work.ts` ("Live") |
+
+The published CV (`public/cv/ahmed-baghouli-cv.pdf`) still links to the last three.
+
 ## Games (added 2026-10-25)
 
 Sources: Ahmed's delivered folders `Portfolio/livrable` (WICKFALL) and `Portfolio/livrable1` (ECHO; it also holds a copy of WICKFALL's files), read only; the public repositories `Zemoo8/Wickfall` and `Zemoo8/Echo-game` (cloned shallow on 2026-10-25, both public, releases v1.0 and v1.0.0).

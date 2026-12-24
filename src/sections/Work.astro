@@ -26,7 +26,7 @@ const cards = projects.filter((p) => !p.game).map((p) => {
 });
 ---
 
-<section id="work" class="storm" aria-labelledby="work-title" data-storm data-tone="dark" data-chapter-name={tr(ui.nav.work, lang)}>
+<section id="work" class="storm" data-night aria-labelledby="work-title" data-storm data-tone="dark" data-chapter-name={tr(ui.nav.work, lang)}>
   <div class="storm__bg" aria-hidden="true">
     <canvas class="storm__canvas" data-vortex></canvas>
   </div>
@@ -133,8 +133,18 @@ const cards = projects.filter((p) => !p.game).map((p) => {
   .storm__canvas { opacity: 0; transition: opacity 1.2s var(--ease-out); }
   .storm__canvas:global(.is-ready) { opacity: 1; }
   .storm__canvas { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
-  @media (max-width: 760px) { .storm__canvas { display: none; } }
-  .storm__head { display: grid; gap: 1rem; justify-items: center; text-align: center; }
+  .storm__head { position: relative; isolation: isolate; display: grid; gap: 1rem; justify-items: center; text-align: center; }
+  /* the smoke thins out behind the words */
+  .storm__head::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -3.5rem 50% -3.5rem auto;
+    inline-size: min(100%, 76rem);
+    translate: 50% 0;
+    background: radial-gradient(closest-side, rgb(18 17 16 / 0.86), rgb(18 17 16 / 0.62) 55%, rgb(18 17 16 / 0));
+    pointer-events: none;
+  }
   .storm__head .kicker { color: var(--gold); }
   .storm__head h2 { font-size: var(--step-4); max-inline-size: 22ch; }
 
@@ -160,7 +170,11 @@ const cards = projects.filter((p) => !p.game).map((p) => {
     color: #f3f5f2;
     filter: drop-shadow(0 0 22px rgb(236 244 240 / 0.45));
     pointer-events: none;
+    transition: color 1.8s 1.6s, filter 1.8s 1.6s;
   }
+  /* the gold that is drawn into the storm ends here, in its eye */
+  .storm:global(.is-gilt) .orbit__core { color: #f6dfae; filter: drop-shadow(0 0 26px rgb(240 200 120 / 0.6)); }
+  :global(.motion-off) .orbit__core { transition: none; }
   .orbit__core :global(.emblem) { inline-size: 100%; block-size: 100%; }
 
   .orbit__card {
@@ -212,10 +226,15 @@ const cards = projects.filter((p) => !p.game).map((p) => {
     color: var(--cloud);
     opacity: calc(0.25 + var(--f, 1) * 0.75);
     white-space: nowrap;
-    text-shadow: 0 2px 12px rgb(0 0 0 / 0.6);
+    text-shadow: 0 0 3px rgb(10 9 8 / 0.9), 0 1px 14px rgb(10 9 8 / 0.95);
   }
   .orbit__num { font-family: var(--font-sans); font-size: 0.7em; font-weight: 600; color: var(--gold); letter-spacing: 0.08em; }
   .orbit__card[data-active] .orbit__mat { box-shadow: 0 0 0 2px var(--gold), 0 34px 60px -24px rgb(0 0 0 / 0.8); }
+  /* where the ring cannot turn, on paper or without the page's script, the six stand in rows */
+  :global(:is(.no-js, .on-paper)) .orbit__stage { block-size: auto; margin-block-end: 0 !important; perspective: none; cursor: auto; }
+  :global(:is(.no-js, .on-paper)) .orbit__ring { position: static; display: flex; flex-wrap: wrap; justify-content: center; gap: 2rem 2.4rem; margin-block-start: 2.8rem; }
+  :global(:is(.no-js, .on-paper)) .orbit__card { --f: 1 !important; position: static; transform: none !important; }
+  :global(:is(.no-js, .on-paper)) :is(.orbit__core, .orbit__below) { display: none; }
   .orbit__card:focus-visible { outline: none; }
   .orbit__card:focus-visible .orbit__mat { outline: 2px solid var(--amber); outline-offset: 4px; }
 
@@ -275,7 +294,7 @@ const cards = projects.filter((p) => !p.game).map((p) => {
     clip-path: inset(-50% 100% -50% 0);
     transition: clip-path 0.7s var(--ease-out);
   }
-  [dir='rtl'] .orbit__station-name::after { clip-path: inset(-50% 0 -50% 100%); }
+  :global([dir='rtl']) .orbit__station-name::after { clip-path: inset(-50% 0 -50% 100%); }
   .orbit__index button:hover { color: var(--cloud); }
   .orbit__index button[aria-current='true'] { color: var(--cloud); }
   .orbit__index button[aria-current='true'] .orbit__station-num { color: var(--gold); }
@@ -330,10 +349,15 @@ const cards = projects.filter((p) => !p.game).map((p) => {
       const root = section.querySelector<HTMLElement>('[data-orbit]');
       if (root) initOrbit(root);
       const canvas = section.querySelector<HTMLCanvasElement>('[data-vortex]');
-      if (canvas && !matchMedia('(max-width: 760px), (pointer: coarse)').matches) {
+      const stage = section.querySelector<HTMLElement>('[data-orbit-stage]');
+      // (a small machine, or a visitor who asked to be spared data, keeps the quiet ground)
+      const { deviceMemory = 8, connection } = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
+      const able = deviceMemory >= 3 && (navigator.hardwareConcurrency || 8) >= 4 && !connection?.saveData;
+      if (canvas && able) {
         const idle = (window as any).requestIdleCallback ?? ((f: () => void) => setTimeout(f, 60));
-        settled.then(() => idle(() => mountVortex(canvas, section.querySelector<HTMLElement>('.orbit__core')).catch(() => { /* no WebGL: the CSS ink gradient remains */ })));
+        settled.then(() => idle(() => mountVortex(canvas, section.querySelector<HTMLElement>('.orbit__core'), stage).catch(() => { /* no WebGL: the CSS ink gradient remains */ }), { timeout: 2500 }));
       }
+      if (stage) new IntersectionObserver(([s], seen) => { if (s.isIntersecting) { seen.disconnect(); section.classList.add('is-gilt'); } }, { threshold: 0.35 }).observe(stage);
     }, { rootMargin: '0px 0px 150px 0px' });
     io.observe(section);
   }

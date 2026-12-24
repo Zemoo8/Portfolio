@@ -5,6 +5,7 @@
 // What is true of him now is set out along the foot of the page as three slips, and the languages
 // he speaks are seals cut in outline, as the tools are in the Capabilities chapter.
 // It arrives closed and opens from the spine (transform only).
+import Gleam from '../components/Gleam.astro';
 import Portrait from '../components/Portrait.astro';
 import { tr, type Locale, type L } from '../i18n/config';
 import { ui } from '../i18n/ui';
@@ -28,7 +29,8 @@ const now: L = {
 
 <section id="about" class="section wrap" aria-labelledby="about-title" data-tone="light" data-chapter-name={tr(ui.nav.about, lang)}>
   <div class="album" data-reveal-brush>
-    <div class="album__leaf album__leaf--gold">
+    <div class="album__leaf album__leaf--gold" data-gleams>
+      <span class="album__light"><Gleam at={[0.12, 0.5]} /></span>
       <Portrait lang={lang} />
       <p class="album__motto">{tr(motto, lang)}</p>
     </div>
@@ -86,7 +88,7 @@ const now: L = {
     align-content: center;
     gap: clamp(1.4rem, 3vw, 2.4rem);
     color: #1b150c;
-    background: #d8b25e url('/art/screen.webp') 12% 8% / 250% auto;
+    background: #d8b25e url('/art/screen.webp') 12% 50% / cover no-repeat;
   }
   .album__leaf--gold::after {
     /* the leaf turns down into the spine */
@@ -104,8 +106,12 @@ const now: L = {
   }
   :global([dir='rtl']) .album__leaf--paper { background: var(--paper-grain), linear-gradient(-90deg, #ece3cd, #f9f4e6 8%, #f6f0e1); }
 
+  /* (the light on the gold keeps inside the frame's lines, but is laid out on the whole leaf) */
+  .album__light { position: absolute; inset: 0; clip-path: inset(5px); }
+
   /* the motto, written on the gold under the portrait: ink on a cloud of brighter gold */
   .album__motto {
+    position: relative;
     justify-self: center;
     max-inline-size: 24rem;
     padding: 0.9rem 1.2rem;
@@ -119,7 +125,7 @@ const now: L = {
   }
   :lang(ar) .album__motto { font-style: normal; line-height: 1.8; }
 
-  .about__title { font-size: var(--step-5); margin-block: 1.1rem 1.8rem; }
+  .about__title { font-size: var(--step-5); margin-block: 1.1rem 2.6rem; }
   .about__body { display: grid; gap: 1.05rem; font-size: var(--step-1); line-height: 1.6; color: var(--ink-2); max-inline-size: 40rem; }
   :lang(ar) .about__body { line-height: 1.95; }
 

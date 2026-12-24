@@ -55,7 +55,8 @@ const jsonLd = [
 
 <Base lang={lang} title={`${p.title} — ${tr(profile.name, lang)}`} description={tr(p.tagline, lang)} route={`work/${p.slug}`} ogImage={ogImage} jsonLd={jsonLd}>
   <article class="case" style={`--tone:${p.tone}`} data-tone="light" data-chapter-name={p.title}>
-    <header class="case__head wrap">
+    <header class="case__head wrap" data-night="before">
+      <span class="trace case__trace" aria-hidden="true"></span>
       <a class="case__back link-u" href={`${path(lang)}#${p.game ? 'play' : 'work'}`}><span class="arrow" aria-hidden="true">←</span> {tr(ui.work.back, lang)}</a>
       <p class="kicker" data-reveal>{p.index} · {tr(p.category, lang)}</p>
       <h1 class="case__title display">
@@ -128,7 +129,7 @@ const jsonLd = [
 
     {/* (a game whose stage is its film already shows it above) */}
     {p.game && p.game.stage !== 'film' && (
-      <section class="case__game wrap" aria-labelledby="case-game">
+      <section class="case__game wrap" data-night="before" aria-labelledby="case-game">
         <header class="case__game-head" data-reveal>
           <p class="kicker">{tr(ui.play.kicker, lang)}</p>
           <h2 id="case-game" class="display">{tr(p.game.rule, lang)}</h2>
@@ -189,7 +190,7 @@ const jsonLd = [
       </aside>
     )}
 
-    <a class="case__next wrap" href={path(lang, `work/${next.slug}`)}>
+    <a class="case__next wrap" data-night="before" href={path(lang, `work/${next.slug}`)}>
       <span class="kicker">{tr(ui.work.next, lang)} · {next.index}</span>
       <span class="case__next-title display">{next.title} <span class="arrow" aria-hidden="true">→</span></span>
       <Brush seed={90 + i} length={900} class="case__next-stroke" color="var(--gold)" />
@@ -230,22 +231,15 @@ const jsonLd = [
     box-shadow: inset 0 0 0 1px rgb(240 215 161 / 0.13), inset 0 0 0 8px #121110, inset 0 0 0 9px rgb(240 215 161 / 0.2), 0 30px 54px -38px rgb(20 18 14 / 0.8);
     pointer-events: none;
   }
-  .case__head::after {
-    /* and its far country, in the gold of the road, faint along the foot */
-    content: '';
-    position: absolute;
+  /* and the country in gold that lies under its ink, inside that hairline */
+  .case__trace {
+    --trace-top: 86%;
     z-index: -1;
-    inset-block-end: 9px;
-    inset-inline-end: calc(var(--end) + 2%);
-    inline-size: clamp(8rem, 16vw, 16rem);
-    aspect-ratio: 400 / 424;
-    background: url('/art/road-rocks.png') center bottom / contain no-repeat;
-    opacity: 0.2;
-    pointer-events: none;
+    inset-block: calc(4.4rem + 9px) 9px;
+    inset-inline: calc(var(--gutter) * 0.4 + 9px) calc(var(--end) - var(--over) + 9px);
   }
   .case__title :global(.line-mask > span) { color: var(--gold); }
   .case__back { font-size: var(--step--1); font-weight: 600; color: var(--muted); }
-  [dir='rtl'] .case__back .arrow { transform: scaleX(-1); }
   .case__title { font-size: clamp(3.6rem, 1.6rem + 8vw, 10rem); font-weight: 600; line-height: 0.9; display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.2em 0.35em; }
   :lang(ar) .case__title { line-height: 1.2; }
   .case__title .line-mask > span { display: block; }
@@ -261,7 +255,7 @@ const jsonLd = [
     margin-block-start: 1rem;
     padding: 1.1rem 1.4rem;
     border-radius: 14px;
-    background: rgb(240 215 161 / 0.07);
+    background: #1e1b16; /* (solid: the hills stand behind it, not behind its words) */
     box-shadow: 0 0 0 1px var(--line);
   }
   .case__meta dd { margin-block-start: 0.3rem; font-weight: 500; }
@@ -378,19 +372,18 @@ const jsonLd = [
   .case__next :global(.kicker) { color: var(--gold); }
   /* between the two: the films in the folding screen's frame (black lacquer, a line of brocade),
      the written parts as leaves of paper in the same frame */
-  .case { --end: var(--gutter); --over: calc(var(--gutter) * 0.6); }
+  .case { --end: var(--far); --over: calc(var(--gutter) * 0.6); }
   .case :global(.mat) { padding: 0.34rem; border-radius: 5px; background: #17130e; box-shadow: 0 0 0 1.5px rgb(150 116 48 / 0.9), 0 30px 50px -30px rgb(40 30 12 / 0.7); }
   .case :global(.scroll) { border-radius: 0; box-shadow: inset 0 0 0 3px #17130e, inset 0 0 0 5px rgb(120 90 34 / 0.9), 0 30px 50px -34px rgb(40 30 12 / 0.5); }
   .case :global(.scroll)::before { display: none; }
   @media (min-width: 1100px) and (min-height: 620px) {
     /* (beside the chapter scroll the silk reaches only a little past the text) */
-    .case { --end: max(var(--gutter), calc(var(--rod-w) + 2.2rem - (100vw - var(--max)) / 2)); --over: 0.5rem; }
+    .case { --over: 0.5rem; }
   }
   .case__next-title { font-size: clamp(3rem, 1.5rem + 6vw, 7.5rem); font-weight: 600; transition: color var(--dur-2); }
   .case__next:hover .case__next-title { color: var(--rust); }
   .case__next:hover .arrow { transform: translateX(12px); }
-  [dir='rtl'] .case__next .arrow { transform: scaleX(-1); }
-  [dir='rtl'] .case__next:hover .arrow { transform: scaleX(-1) translateX(12px); }
+  :global([dir='rtl']) .case__next:hover .arrow { transform: scaleX(-1) translateX(12px); }
   .case :global(.case__next-stroke) { inline-size: 100%; block-size: 20px; opacity: 0.75; }
 
   @media (max-width: 900px) {

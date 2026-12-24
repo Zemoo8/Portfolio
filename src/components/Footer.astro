@@ -8,7 +8,7 @@ const { lang, route } = Astro.props;
 const year = new Date().getFullYear();
 ---
 
-<footer class="foot">
+<footer class="foot" data-night>
   <div class="wrap foot__grid">
     <p class="foot__sign display">{tr(profile.firstName, lang)} <em>{tr(profile.lastName, lang)}</em></p>
     <ul class="foot__links">

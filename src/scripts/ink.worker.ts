@@ -1,8 +1,11 @@
 // Living ink, off the page's thread: the canvas is handed over once; after that the page only
 // reports where the pointer went, and the worker does the fluid's arithmetic and the drawing.
-import { createInk, type Ink, type InkEvent } from './ink-core';
+import { createInk, type Ink, type InkEvent, type Look } from './ink-core';
 
-type Message = { canvas: OffscreenCanvas; w: number; h: number } | InkEvent;
+/** The canvas, handed over once; for the gilded look also the picture under the ink, which the worker
+ *  fetches and unpacks itself, off the page's thread. */
+type Start = { canvas: OffscreenCanvas; w: number; h: number; k?: number; look?: Look; picture?: { src: string; flip: boolean } };
+type Message = Start | InkEvent;
 
 // (the project is typed for the page, not for workers: just the few things used here)
 const scope = self as unknown as {
@@ -20,8 +23,18 @@ scope.onmessage = async ({ data }) => {
   if ('canvas' in data) {
     data.canvas.width = data.w;
     data.canvas.height = data.h;
-    ink = await createInk(data.canvas, tick, cancel, () => scope.postMessage('rest')).catch(() => null);
-    scope.postMessage(ink ? 'ready' : 'failed');
+    // the graphics card may let go of it at any time: the page then does without
+    data.canvas.addEventListener('webglcontextlost', () => { ink = null; scope.postMessage('failed'); });
+    const { picture } = data;
+    const [made, image] = await Promise.all([
+      createInk(data.canvas, tick, cancel, () => scope.postMessage('rest'), data.look).catch(() => null),
+      picture ? fetch(picture.src).then((r) => (r.ok ? r.blob() : Promise.reject())).then((b) => createImageBitmap(b)).catch(() => null) : null,
+    ]);
+    if (!made || (picture && !image)) { scope.postMessage('failed'); return; }
+    if (image) made.tell({ gilt: { picture: image, flip: picture!.flip } });
+    if (data.k) made.tell({ size: { w: data.w, h: data.h, k: data.k } });
+    ink = made;
+    scope.postMessage('ready');
   } else {
     ink?.tell(data);
   }

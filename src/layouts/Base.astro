@@ -125,7 +125,8 @@ const person = {
     <script is:inline>
       document.documentElement.classList.replace('no-js', 'js');
       try {
-        localStorage.setItem('lang', document.documentElement.lang);
+        // (the page that says a page is missing speaks all three languages: it is not a choice of one)
+        if (document.querySelector('meta[name="robots"]').content.indexOf('noindex')) localStorage.setItem('lang', document.documentElement.lang);
         if (localStorage.getItem('motion') === 'off') document.documentElement.classList.add('motion-off');
       } catch (e) {}
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('reduced');
@@ -159,11 +160,15 @@ const person = {
       import { settled } from '../scripts/settled';
       settled.then(() => initFilms());
       initMotion();
-      // living ink (scripts/ink.ts) is for a mouse or a pen: on a phone its code is never fetched
-      if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
-        const idle: (f: () => void) => void = (window as any).requestIdleCallback ?? ((f) => setTimeout(f, 300));
-        settled.then(() => idle(() => import('../scripts/ink').then((m) => m.initInk())));
-      }
+      // First the silk the home page opens on (scripts/gilt.ts), then the ink of the rest of the page
+      // (scripts/ink.ts), so that the two never set up their graphics at once. The second is for a
+      // mouse or a pen: on a phone its code is never fetched.
+      const idle = (f: () => void) => { 'requestIdleCallback' in window ? requestIdleCallback(f, { timeout: 2500 }) : setTimeout(f, 300); };
+      settled.then(() => idle(async () => {
+        const silk = document.querySelector<HTMLCanvasElement>('[data-gilt]');
+        if (silk) await import('../scripts/gilt').then((m) => m.initGilt(silk));
+        if (matchMedia('(hover: hover) and (pointer: fine)').matches) (await import('../scripts/ink')).initInk();
+      }));
     </script>
   </body>
 </html>

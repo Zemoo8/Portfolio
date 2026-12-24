@@ -2,8 +2,10 @@
 // carried off by the current the movement stirs up; a press lets a drop fall; and when a page
 // opens, a little ink lifts off the stroke under its title while that stroke is still wet.
 // The fluid itself is simulated and drawn in a worker (ink.worker.ts, ink-core.ts) on a canvas
-// that is multiplied onto the page, so the ink darkens whatever lies under it, as ink does. It
-// belongs to the paper: it scrolls away with the page and soaks out of sight within seconds.
+// that lies over the page. On paper it is ink; on the night panels ([data-night]), where ink would
+// not be seen and would only dim the words, the same stroke leaves a glow of gold. It belongs to
+// the page: it scrolls away with it and soaks out of sight within seconds. The silk the home page
+// opens on has an ink of its own (gilt.ts): while that is alive this one keeps off it.
 // Only for a mouse or a pen, and never with reduced motion or the motion switch off. Phones are
 // left alone (their graphics have enough to do), as are browsers that cannot draw in a worker.
 import { motionAllowed } from './scroll';
@@ -33,14 +35,41 @@ export function initInk() {
   const show = () => { if (canvas.hidden) canvas.hidden = false; };
   const active = () => ready && allowed && !document.hidden;
 
-  worker.onerror = () => { ready = false; canvas.hidden = true; };
+  const gone = () => { ready = false; canvas.hidden = true; worker.terminate(); };
+  worker.onerror = gone;
   worker.onmessage = ({ data }: MessageEvent<'ready' | 'failed' | 'rest'>) => {
     if (data === 'rest') canvas.hidden = true; // nothing left on the paper: no layer to blend
-    if (data === 'failed') worker.terminate();
+    if (data === 'failed') gone();
     if (data !== 'ready') return;
     ready = true;
     firstStroke();
   };
+
+  // ---- where the page is night -------------------------------------------------------------------
+  // (data-night="before": the silk is painted by a ::before, as far inside its element as that says;
+  // "window": it is seen through the element around it, which rolls it open — Path.astro)
+  const nights = [...document.querySelectorAll<HTMLElement>('[data-night]')];
+  const panels = () => {
+    const boxes: number[] = [];
+    for (const el of nights) {
+      let { left, top, right, bottom } = el.getBoundingClientRect();
+      if (el.dataset.night === 'window') {
+        const seen = el.parentElement!.getBoundingClientRect();
+        top = Math.max(top, seen.top); bottom = Math.min(bottom, seen.bottom);
+      }
+      if (bottom < 0 || top > innerHeight || bottom <= top) continue;
+      if (el.dataset.night === 'before') {
+        const inset = getComputedStyle(el, '::before');
+        left += parseFloat(inset.left) || 0; right -= parseFloat(inset.right) || 0; top += parseFloat(inset.top) || 0; bottom -= parseFloat(inset.bottom) || 0;
+      }
+      boxes.push(left / innerWidth, 1 - bottom / innerHeight, right / innerWidth, 1 - top / innerHeight);
+    }
+    return boxes;
+  };
+  let told = -Infinity;
+  const tellPanels = () => { told = performance.now(); worker.postMessage({ night: panels() }); };
+  /** The silk that has an ink of its own, and what is on it. */
+  const taken = (e: Event) => document.documentElement.classList.contains('has-gilt') && !!(e.target as Element).closest?.('.hero');
 
   // ---- the pointer: one report per frame, however many events arrive ---------------------------
   let x = 0, y = 0, lastX = 0, lastY = 0, lastT = 0, seen = false, queued = false;
@@ -49,9 +78,12 @@ export function initInk() {
     queued = false;
     if (!active()) return;
     const now = performance.now();
-    if (scrolled) { worker.postMessage({ scroll: scrolled / innerHeight }); scrolled = 0; }
+    // (nothing to move, and nothing to measure, while the paper is dry)
+    if (scrolled && !canvas.hidden) { tellPanels(); worker.postMessage({ scroll: scrolled / innerHeight }); }
+    scrolled = 0;
     if (x === lastX && y === lastY) return;
     const dt = Math.min(0.1, (now - lastT) / 1000);
+    if (canvas.hidden || now - told > 1000) tellPanels();
     show();
     worker.postMessage({ move: { x: x / innerWidth, y: 1 - y / innerHeight, dx: (x - lastX) / innerWidth, dy: -(y - lastY) / innerHeight, dt } });
     lastX = x; lastY = y; lastT = now;
@@ -59,13 +91,15 @@ export function initInk() {
   const queue = () => { if (!queued) { queued = true; requestAnimationFrame(flush); } };
   addEventListener('pointermove', (e) => {
     if (e.pointerType === 'touch') return;
+    if (taken(e)) { seen = false; return; }
     x = e.clientX; y = e.clientY;
     // the brush is lowered where the pointer first appears: no stroke flies in from the corner
     if (!seen || performance.now() - lastT > 400) { seen = true; lastX = x; lastY = y; lastT = performance.now(); return; }
     queue();
   }, { passive: true });
   addEventListener('pointerdown', (e) => {
-    if (e.pointerType === 'touch' || e.button !== 0 || !active()) return;
+    if (e.pointerType === 'touch' || e.button !== 0 || !active() || taken(e)) return;
+    tellPanels();
     show();
     worker.postMessage({ splash: { x: e.clientX / innerWidth, y: 1 - e.clientY / innerHeight } });
   }, { passive: true });
@@ -118,6 +152,7 @@ export function initInk() {
     }
     if (x0 === Infinity) return;
     const bitmap = picture.transferToImageBitmap();
+    tellPanels();
     show();
     worker.postMessage({ stamp: { picture: bitmap, ink, lift, x0: x0 / innerWidth, y0: 1 - y1 / innerHeight, x1: x1 / innerWidth, y1: 1 - y0 / innerHeight } }, [bitmap]);
   };
@@ -151,7 +186,8 @@ export function initInk() {
     const rtl = document.dir === 'rtl';
     const from = (rtl ? r.right : r.left) / innerWidth, to = (rtl ? r.left + r.width * 0.2 : r.right - r.width * 0.2) / innerWidth;
     const level = 1 - (r.top + r.height * 0.5) / innerHeight;
+    tellPanels();
     show();
-    worker.postMessage({ stroke: { x0: from, y0: level, x1: to, y1: level + 0.004, ms: 1100 } });
+    worker.postMessage({ stroke: { path: [[from, level], [to, level + 0.004]], ms: 1100 } });
   }
 }

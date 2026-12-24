@@ -31,6 +31,16 @@ All fonts are self-hosted via `@fontsource`; Arabic faces are `unicode-range` sc
 
 A seeded, procedural ink-wash landscape rendered SVG → WebP with sharp (`npm run art`): sky with a vermilion sun, far range, karst spires with mist bands, a temple seated on the central crest, foreground ridges with pines. Brush texture comes from `feTurbulence` + displacement (*cun* strokes, dry-brush edges). Outputs `public/art/{sky,peaks,near}.webp` (2000 w + 1000 w) as transparent parallax layers, plus `gate.webp` (the moon-gate view). Deterministic: same seed, same painting.
 
+## Gold under the ink (`scripts/art/gilt.mjs`, `src/scripts/gilt.ts`)
+
+The black silk the home page opens on hides a landscape in gold on black lacquer: the same country as the painted world, put together from its own layers (`build-*`), with stars and constellations, geese, banks of mist, the road with its riders, the pavilion and the pagoda. `gilt.mjs` paints it as one grey picture that says how much gold lies where (`public/art/gilt.webp`); the gold itself (powder, flakes, the light where the hand is) is made in the shader.
+
+- **It opens by itself once**, the first time the moon gate is on the screen (at once on a wide screen; on a phone when the visitor has come down to it): the ink draws back outward from the gate, shows the whole country for about four seconds and closes again.
+- **The pointer parts the ink**; the edge of an opening is a thin seam of gold, as on a mended bowl. Pressing and holding on the silk opens all of it; so does the button in its corner, with a key or a click too (for a few seconds).
+- **Words come first**: the gold is never brighter than old bronze behind anything written on the silk (4.9 : 1 at the least while the picture is open).
+- It is the fluid of the living ink with a second look (`ink-core.ts`, `LOOKS`), in a worker of its own, on a canvas inside the silk. The canvas is hidden as soon as the ink lies still, so it costs nothing at rest. On a slow graphics card it goes down once to 60 % of its size; it is not started at all with little memory, few cores or "save data".
+- **Without it** (reduced motion, the motion switch, no WebGL in a worker) the silk keeps a faint trace of the same picture along its foot (`.trace` in `global.css`, also on the case pages' heads). The trace is one mask read by its light: Safari shows nothing when such a mask is crossed with another, so its fading is in the gold.
+
 ## Brushwork (`src/lib/brush.ts`, `Brush.astro`)
 
 Strokes are bundles of bristles (not one path): each bristle wobbles, thins and dries out along the stroke, so edges break up like a real brush. `kind="circle"` paints the **ensō** (moon gate, portrait), `kind="line"` paints underlines and dividers. Paths use `pathLength="1"`, so a stroke *paints itself* when it enters the view (`data-reveal-brush`). Relative path commands keep the HTML small.
@@ -101,9 +111,23 @@ Three tapered Archimedean spiral ribbons with 120° symmetry — the Air Nomad i
 
 One `h1` per page, landmarks, skip link, visible `:focus-visible`; logical CSS properties throughout (RTL is layout, not alignment); keyboard paths for the orbit (focus = bring to front, arrows rotate, mirrored in RTL), the certificate rail and lightbox; line-split headings keep an `aria-label` and hide the fragments; decorative art is `aria-hidden`; text contrast ≥ AA on paper and on the storm.
 
+## Light on gold leaf, lanterns round the moon
+
+- **The gold leaf** of the album and the folding screen (`Gleam.astro`, `gleam.ts`): a light passes over it once as it arrives, then hangs still while the page is read past it; a pointer carries it along. Every square of leaf takes it at its own moment, and a screen's leaves by turns. With motion off or reduced the gold is as it is painted. It is drawn on one small canvas per leaf: the same light made with CSS masks over the whole painting dropped 41 % of the frames in that chapter.
+- **The ending** (`lanterns.worker.ts`): once the moon is on the screen, 40 lanterns (22 on a phone) go up to it and circle it in a slow leaning ring, before it and behind; of those let go by a click some join.
+
+## Gold in the storm, gold on the road
+
+- **The storm** (`vortex-core.ts`): when the ring is reached, gold is drawn into the smoke from its edge to the eye (4 s) and stays, as threads and dust; each time the ring turns a wave of light runs out through it, with lightning. The pace of the storm itself never changes. Phones have the storm too; a graphics card that cannot keep up gets a smaller picture, once.
+- **The road** (`Path.astro`, `GoldDefs.astro`): powder and flakes (`gold-ground.mjs`) with loose dust along its edges, through a country in gold (`night.mjs`) kept low behind the writing. A lantern at every step is lit when the visitor comes to it and stays lit. With motion off or reduced they all burn from the start.
+
+## On paper
+
+Printed, or saved as a PDF, the page is complete: before printing, `motion.ts` marks every part as seen (`.on-paper`), nothing moves, the projects stand in rows and the certificates' scroll lies open. The chapter scroll, the ink and the painted country stay on the screen. Without JavaScript the projects stand in the same rows.
+
 ## Breakpoints
 
-Fluid first; structural switches at **1100 × 620 px** (chapter scroll ↔ title slip; the page keeps room beside the scroll), **960 px** (hero → single column), **900 px** (case-study columns), **800 px** (lightbox stacks), **700 px** (orbit tightens: smaller cards, rounder ellipse).
+Fluid first; structural switches at **1100 × 620 px** (chapter scroll ↔ title slip; the page keeps room beside the scroll: `--far` in `global.css`, the one place where that width is worked out), **960 px** (hero → single column), **900 px** (case-study columns), **800 px** (lightbox stacks), **700 px** (orbit tightens: smaller cards, rounder ellipse).
 
 ## One world (2026-10-11)
 

@@ -35,10 +35,11 @@ const f = film(media);
     overflow: hidden;
     border-radius: 3px;
     background: #070605;
-    cursor: none;
     touch-action: pan-y;
     -webkit-tap-highlight-color: transparent;
   }
+  /* the flame takes the pointer's place, once there is a flame that follows it */
+  .candle.is-live { cursor: none; }
   .candle :global(.film) { border-radius: 0; }
   .candle__dark, .candle__glow, .candle__flame { position: absolute; pointer-events: none; z-index: 2; }
   .candle__dark {
@@ -68,7 +69,7 @@ const f = film(media);
   .candle.is-carried .candle__flame { opacity: 1; }
   /* the film's own play button stays above the dark */
   .candle :global(.film-toggle) { z-index: 3; }
-  @media (hover: none) { .candle { cursor: auto; } }
+  @media (hover: none) { .candle.is-live { cursor: auto; } }
 </style>
 
 <script>

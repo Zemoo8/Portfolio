@@ -33,16 +33,18 @@ function slice(s: Shape, index: number, count: number, side: number, t: number) 
   return { x: s.mid + side * s.swing * Math.sin(Math.PI * t), y: t * BOX, reach: (w * Math.hypot(dx, BOX)) / BOX, w, dx };
 }
 
-type Piece = { body: string; tail: string[]; dry: string[] };
+type Piece = { body: string; edges: string; tail: string[]; dry: string[] };
 
 /** `side` is −1 for a bend that swings toward the start of the line, 1 toward its end. */
 function piece(s: Shape, index: number, count: number, side: number): Piece {
   const N = 28;
   const cuts = Array.from({ length: N + 1 }, (_, k) => slice(s, index, count, side, k / N));
   const body = `M${cuts.map((c) => `${f(c.x - c.reach)} ${f(c.y)}`).join('L')}L${[...cuts].reverse().map((c) => `${f(c.x + c.reach)} ${f(c.y)}`).join('L')}Z`;
+  // its two long sides alone, for the dust along them: the cuts between the pieces must not show
+  const edges = `M${cuts.map((c) => `${f(c.x - c.reach)} ${f(c.y)}`).join('L')}M${cuts.map((c) => `${f(c.x + c.reach)} ${f(c.y)}`).join('L')}`;
   const tail: string[] = [];
   const dry: string[] = [];
-  if (index !== count - 1) return { body, tail, dry };
+  if (index !== count - 1) return { body, edges, tail, dry };
 
   // Where the stroke began — the foot of the last bend — the brush was set down nearly dry: the
   // ink breaks up into the single hairs of the brush, each running out on its own, a few flecks
@@ -72,7 +74,7 @@ function piece(s: Shape, index: number, count: number, side: number): Piece {
       dry.push('M' + cuts.slice(from).map((c) => `${f(c.x + lanes[k] * c.reach)} ${f(c.y)}`).join('L'));
     }
   }
-  return { body, tail, dry };
+  return { body, edges, tail, dry };
 }
 
 export type Bend = {

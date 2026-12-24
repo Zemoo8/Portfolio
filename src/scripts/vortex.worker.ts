@@ -3,7 +3,7 @@
 // compiling the shader and every frame after that cost the page nothing.
 import { createVortex, type Frame, type Vortex } from './vortex-core';
 
-type Message = { canvas: OffscreenCanvas } | { size: Frame } | { run: 'start' | 'stop' | 'still' };
+type Message = { canvas: OffscreenCanvas } | { size: Frame } | { run: 'start' | 'stop' | 'still' | 'gild' | 'wave' };
 
 // (the project is typed for the page, not for workers: just the few things used here)
 const scope = self as unknown as {
@@ -19,17 +19,22 @@ let vortex: Vortex | null = null;
 // what the page asked for while the shader was still compiling
 let size: Frame | null = null;
 let run: 'start' | 'stop' | 'still' = 'stop';
+let gilded = false;
 
 scope.onmessage = async ({ data }) => {
   if ('canvas' in data) {
     vortex = await createVortex(data.canvas, tick, cancel).catch(() => null);
     if (!vortex) return scope.postMessage('failed');
     if (size) vortex.size(size);
+    if (gilded) vortex.gild();
     vortex[run]();
     scope.postMessage('ready');
   } else if ('size' in data) {
     size = data.size;
     vortex?.size(size);
+  } else if (data.run === 'gild' || data.run === 'wave') {
+    if (data.run === 'gild') gilded = true;
+    vortex?.[data.run]();
   } else {
     run = data.run;
     vortex?.[run]();

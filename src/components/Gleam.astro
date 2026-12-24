@@ -1,0 +1,21 @@
+---
+// Light on gold leaf: laid over the folding screen's painting, inside a box of exactly its size
+// (`at` is where the painting is anchored in it). Drawn by scripts/gleam.ts; without it, or with
+// motion off or reduced, the gold is simply as it is painted.
+interface Props { at?: [number, number] }
+const { at = [0.5, 0.5] } = Astro.props;
+---
+
+<canvas class="gleam" data-gleam data-at={at.join()} aria-hidden="true"></canvas>
+
+<style>
+  .gleam { position: absolute; top: 0; left: 0; pointer-events: none; opacity: 0; transition: opacity 0.9s linear; background: rgb(84 48 0 / 0.15); /* the room is darker than the light */ }
+  .gleam:global(.is-lit) { opacity: 1; }
+  :global(.motion-off) .gleam, :global(.on-paper) .gleam { display: none; }
+  @media (prefers-reduced-motion: reduce) { .gleam { display: none; } }
+</style>
+
+<script>
+  import { initGleam } from '../scripts/gleam';
+  document.querySelectorAll<HTMLElement>('[data-gleams]').forEach(initGleam);
+</script>

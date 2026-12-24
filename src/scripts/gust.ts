@@ -96,7 +96,7 @@ async function build(gl: GL): Promise<WebGLProgram | null> {
   gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, frag));
   gl.linkProgram(prog);
   const ext = gl.getExtension('KHR_parallel_shader_compile') as { COMPLETION_STATUS_KHR: number } | null;
-  if (ext) while (!gl.getProgramParameter(prog, ext.COMPLETION_STATUS_KHR)) await new Promise((r) => requestAnimationFrame(r));
+  if (ext) while (!gl.isContextLost() && !gl.getProgramParameter(prog, ext.COMPLETION_STATUS_KHR)) await new Promise((r) => requestAnimationFrame(r));
   return gl.getProgramParameter(prog, gl.LINK_STATUS) ? prog : null;
 }
 
@@ -198,14 +198,19 @@ export function initGust({ trigger, dialog, canvas, onOpened, onClosing }: Optio
   };
   const halt = () => { cancelAnimationFrame(raf); raf = 0; };
 
+  let opening = false;
   let closing = false;
-  const animated = () => motionAllowed() && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let session = 0; // which opening this is: a timer left over from one already closed does nothing
 
   const openIt = async () => {
-    if (dialog.open) return;
+    if (dialog.open || opening) return; // (a second click while the storm is still being prepared)
+    opening = true;
     closing = false;
+    const mine = ++session;
+    const current = () => mine === session && !closing;
     trigger.classList.add('is-stirring');
-    const ok = animated() && (await prepare());
+    const ok = motionAllowed() && (await prepare()) && !!gl && !gl.isContextLost();
+    opening = false;
     dialog.showModal();
     document.documentElement.classList.add('dialog-open');
     trigger.setAttribute('aria-expanded', 'true');
@@ -218,8 +223,8 @@ export function initGust({ trigger, dialog, canvas, onOpened, onClosing }: Optio
     measure();
     open = 0; fade = 0; spin = 0.1;
     // a breath of spin in the gate, then the storm tears out and fills the screen
-    setTimeout(() => run(1, 1350, () => onOpened?.()), 180);
-    setTimeout(() => dialog.classList.add('is-in'), 900);
+    setTimeout(() => { if (current()) run(1, 1350, () => onOpened?.()); }, 180);
+    setTimeout(() => { if (current()) dialog.classList.add('is-in'); }, 900);
   };
 
   const closeIt = () => {
@@ -228,6 +233,7 @@ export function initGust({ trigger, dialog, canvas, onOpened, onClosing }: Optio
     onClosing?.();
     dialog.classList.add('is-out');
     const finish = () => {
+      session++;
       halt();
       dialog.close();
       document.documentElement.classList.remove('dialog-open');
@@ -242,6 +248,18 @@ export function initGust({ trigger, dialog, canvas, onOpened, onClosing }: Optio
     // the screen is blown away first, then the storm draws back into the gate
     setTimeout(() => run(0, 800, () => { fade = 0; draw(); finish(); }), 260);
   };
+
+  // the graphics card lets go of the picture (a driver restarting, a laptop waking): the stage goes
+  // on without its storm, on plain ink, and the storm is set up afresh the next time
+  canvas.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();
+    const midway = !!tween && !closing;
+    halt();
+    tween = null; ready = null; gl = null;
+    if (!dialog.open || closing) return;
+    dialog.classList.add('is-still', 'is-in');
+    if (midway) onOpened?.();
+  });
 
   trigger.addEventListener('click', openIt);
   dialog.querySelectorAll('[data-gust-close]').forEach((b) => b.addEventListener('click', closeIt));

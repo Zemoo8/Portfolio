@@ -27,6 +27,9 @@ export function initOrbit(root: HTMLElement) {
   const lowPower = matchMedia('(pointer: coarse)').matches || (navigator.hardwareConcurrency || 8) <= 4;
   const wrap = (i: number) => ((i % N) + N) % N;
   const norm = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+  // the ring turns the way the page reads: in Arabic the next project waits on the left, where the
+  // arrow to it points
+  const side = document.dir === 'rtl' ? -1 : 1;
   let wake = 0;
 
   let base = 0; // ring angle; card i is in front when base + i·STEP ≡ 0
@@ -113,43 +116,65 @@ export function initOrbit(root: HTMLElement) {
     caption.classList.add('is-shown');
     dots.forEach((d, k) => d.setAttribute('aria-current', String(k === i)));
   };
+  const unload = (card?: HTMLElement) => {
+    const v = card?.querySelector('video');
+    if (!v) return;
+    v.pause();
+    v.removeAttribute('src');
+    v.load(); // lets go of the file and its decoder now, not whenever the browser gets round to it
+    v.remove();
+  };
   const release = () => {
     // the card leaving the front lets go of its film and highlight as the ring starts to move
     const c = cards[active];
     if (!c) return;
     c.removeAttribute('data-active');
-    c.querySelector('video')?.remove();
+    unload(c);
+  };
+  /** The card resting in front plays its film: while the ring is on screen and motion is allowed. */
+  const roll = () => {
+    const i = active;
+    const c = cards[i];
+    const film: Film | null = c?.dataset.orbitFilm ? JSON.parse(c.dataset.orbitFilm) : null;
+    if (!film || !motionAllowed()) return;
+    // (the first film waits until the page has arrived: see settled.ts)
+    settled.then(() => {
+      if (active !== i || !c.hasAttribute('data-active') || !motionAllowed()) return; // the ring has moved on meanwhile
+      let v = c.querySelector('video');
+      if (!v) {
+        v = document.createElement('video');
+        Object.assign(v, { muted: true, loop: true, playsInline: true, autoplay: true, src: film.mp4 });
+        v.setAttribute('aria-hidden', 'true');
+        v.addEventListener('playing', () => v!.classList.add('is-playing'), { once: true });
+        v.addEventListener('error', () => v!.remove(), { once: true }); // the still stays underneath
+        c.querySelector('.orbit__media')!.append(v);
+      }
+      if (visible) v.play().catch(() => {});
+    });
   };
   const arrive = (i: number) => {
     active = i;
-    const c = cards[i];
     cards.forEach((x, k) => x.toggleAttribute('data-active', k === i));
     showCaption(i);
-    const film: Film | null = c.dataset.orbitFilm ? JSON.parse(c.dataset.orbitFilm) : null;
-    // (the first film waits until the page has arrived: see settled.ts)
-    if (film && !reduced && motionAllowed() && !c.querySelector('video')) settled.then(() => {
-      if (active !== i || c.querySelector('video')) return; // the ring has moved on meanwhile
-      const v = document.createElement('video');
-      Object.assign(v, { muted: true, loop: true, playsInline: true, autoplay: true, src: film.mp4 });
-      v.setAttribute('aria-hidden', 'true');
-      v.addEventListener('playing', () => v.classList.add('is-playing'), { once: true });
-      v.addEventListener('error', () => v.remove(), { once: true }); // the still stays underneath
-      c.querySelector('.orbit__media')!.append(v);
-      v.play().catch(() => {});
-    });
+    roll();
     restUntil = performance.now() + DWELL;
+    // read out what the visitor asked for, then fall silent: the ring's own turns are not announced
+    clearTimeout(quiet);
+    quiet = window.setTimeout(() => live.setAttribute('aria-live', 'off'), 1200);
   };
+  let quiet = 0;
 
   /** Glide the ring so card i ends up in front. */
   const glideTo = (i: number, dur = GLIDE, ease = easeInOut, announce = false) => {
     i = wrap(i);
-    if (announce) live.setAttribute('aria-live', 'polite');
+    if (announce) { clearTimeout(quiet); live.setAttribute('aria-live', 'polite'); }
     const to = angleFor(i);
     pending = i;
     if (i === active && Math.abs(to - base) < 1e-4) return;
     release();
     caption.classList.remove('is-shown');
-    glide = { from: base, to, t0: performance.now(), dur: reduced ? 0 : dur, ease, swapped: false };
+    stage.dispatchEvent(new Event('ringturn')); // (the storm behind it answers: vortex.ts)
+    glide = { from: base, to, t0: performance.now(), dur: motionAllowed() ? dur : 0, ease, swapped: false };
     schedule();
   };
 
@@ -172,8 +197,8 @@ export function initOrbit(root: HTMLElement) {
     if (cards[active]?.hasAttribute('data-active')) { release(); caption.classList.remove('is-shown'); }
     stage.setPointerCapture?.(e.pointerId);
     const now = performance.now();
-    base = startBase + (e.clientX - startX) / (Rx * 1.1);
-    const v = ((e.clientX - lastX) / (Rx * 1.1)) / Math.max(0.008, (now - lastT) / 1000);
+    base = startBase + (side * (e.clientX - startX)) / (Rx * 1.1);
+    const v = ((side * (e.clientX - lastX)) / (Rx * 1.1)) / Math.max(0.008, (now - lastT) / 1000);
     vel = vel * 0.6 + v * 0.4;
     lastX = e.clientX;
     lastT = now;
@@ -183,6 +208,7 @@ export function initOrbit(root: HTMLElement) {
     if (!dragging) return;
     dragging = false;
     if (moved <= 6) return; // a click, handled below
+    setTimeout(() => { moved = 0; }); // (once the click that ends a drag has been and gone)
     // a flick carries on a little; the nearest project to where it would coast becomes the target
     const coast = base + Math.max(-1.2, Math.min(1.2, vel * 0.22));
     let best = 0, bestC = -2;
@@ -191,6 +217,7 @@ export function initOrbit(root: HTMLElement) {
   };
   addEventListener('pointerup', endDrag);
   addEventListener('pointercancel', endDrag);
+  stage.addEventListener('dragstart', (e) => e.preventDefault()); // the cards are links: turn the ring, don't carry one off
   stage.addEventListener('pointerenter', () => { hover = true; schedule(); });
   stage.addEventListener('pointerleave', () => { hover = false; restUntil = Math.max(restUntil, performance.now() + 2500); schedule(); });
 
@@ -198,6 +225,7 @@ export function initOrbit(root: HTMLElement) {
   cards.forEach((card, i) => {
     card.addEventListener('click', (e) => {
       if (moved > 6) { e.preventDefault(); return; } // it was a drag
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return; // a new tab or window: the browser's business
       if (i !== active || glide) { e.preventDefault(); glideTo(i, GLIDE, easeInOut, true); }
     });
     card.addEventListener('focus', () => { if (i !== active && i !== pending) glideTo(i, GLIDE, easeInOut, true); });
@@ -231,9 +259,13 @@ export function initOrbit(root: HTMLElement) {
   new IntersectionObserver(([e]) => {
     visible = e.isIntersecting;
     if (visible) restUntil = Math.max(restUntil, performance.now() + DWELL / 2);
-    if (visible) schedule();
-    else { cancelAnimationFrame(raf); raf = 0; clearTimeout(wake); wake = 0; }
+    if (visible) { roll(); schedule(); }
+    else { cancelAnimationFrame(raf); raf = 0; clearTimeout(wake); wake = 0; cards[active]?.querySelector('video')?.pause(); }
   }).observe(stage);
+  document.addEventListener('motionchange', () => {
+    if (motionAllowed()) { restUntil = performance.now() + DWELL / 2; roll(); } else unload(cards[active]);
+    schedule();
+  });
 
   // --- drawing ---------------------------------------------------------------------------------
   const draw = () => {
@@ -247,14 +279,16 @@ export function initOrbit(root: HTMLElement) {
       // the ring's centre is the emblem's centre (the stage centre), so everything turns around it
       // the front half of the ring falls a little further (smoothly, from nothing at the sides)
       const y = c * Ry + (c > 0 ? c * c * drop : 0);
-      cards[i].style.transform = `translate(-50%, -50%) translate3d(${(s * Rx).toFixed(1)}px, ${y.toFixed(1)}px, ${(c * Rz).toFixed(1)}px) scale(${(0.7 + 0.3 * f).toFixed(3)})`;
+      cards[i].style.transform = `translate(-50%, -50%) translate3d(${(side * s * Rx).toFixed(1)}px, ${y.toFixed(1)}px, ${(c * Rz).toFixed(1)}px) scale(${(0.7 + 0.3 * f).toFixed(3)})`;
       cards[i].style.setProperty('--f', f.toFixed(3));
     }
   };
 
   let raf = 0;
   const schedule = () => {
-    if (!visible || raf || !motionAllowed()) return;
+    // (with motion off or reduced the ring still answers — it goes straight to the project asked for;
+    // only its own turning, autoOn, stops)
+    if (!visible || raf) return;
     if (glide || dragging || (autoOn() && performance.now() >= restUntil)) {
       raf = requestAnimationFrame(frame);
       return;
@@ -283,7 +317,4 @@ export function initOrbit(root: HTMLElement) {
   draw();
   arrive(0);
   schedule();
-
-  // announce only visitor-initiated changes
-  live.addEventListener('animationend', () => live.setAttribute('aria-live', 'off'));
 }
